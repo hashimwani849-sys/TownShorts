@@ -99,7 +99,7 @@ export async function init(timeline) {
   state.scene.add(state.amb);
   state.sun = new THREE.DirectionalLight('#fff4e0', 2.6);
   state.sun.castShadow = true;
-  state.sun.shadow.mapSize.set(isSoftGL ? 1024 : 4096, isSoftGL ? 1024 : 4096);
+  state.sun.shadow.mapSize.set(isSoftGL ? 512 : 4096, isSoftGL ? 512 : 4096);
   Object.assign(state.sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 });
   state.sun.shadow.bias = -0.0005;
   state.sun.shadow.normalBias = 0.03;
@@ -124,7 +124,7 @@ export async function init(timeline) {
   } catch (e) {
     console.warn('anims: ' + e.message);
   } // TL.anims = every config/anims*.json merged by the pipeline
-  const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: isSoftGL ? 0 : 4 });
+  const rt = new THREE.WebGLRenderTarget(W, H, { type: isSoftGL ? THREE.UnsignedByteType : THREE.HalfFloatType, samples: isSoftGL ? 0 : 4 });
   state.composer = new EffectComposer(state.renderer, rt);
   state.composer.addPass(new RenderPass(state.scene, state.camera));
   if (TL.style?.ao === true) {
@@ -164,7 +164,7 @@ export async function init(timeline) {
       });
     };
   }
-  if (TL.style?.dof !== false) {
+  if (TL.style?.dof !== false && !isSoftGL) {
     // shallow focus on close shots: the subject stays sharp, the set behind goes soft
     state.bokeh = new BokehPass(state.scene, state.camera, { focus: 10, aperture: 0, maxblur: 0.022 });
     state.bokeh.enabled = false;
@@ -184,8 +184,10 @@ export async function init(timeline) {
       });
     }; // pollen / stars carry no depth
   }
-  state.bloom = new UnrealBloomPass(new THREE.Vector2(W, H), TL.style?.bloom ?? 0.35, 0.55, 0.82);
-  state.composer.addPass(state.bloom);
+  if (!isSoftGL) {
+    state.bloom = new UnrealBloomPass(new THREE.Vector2(W, H), TL.style?.bloom ?? 0.35, 0.55, 0.82);
+    state.composer.addPass(state.bloom);
+  }
   state.composer.addPass(new OutputPass());
   const sat = new ShaderPass(HueSaturationShader);
   sat.uniforms.saturation.value = TL.style?.saturation ?? 0.14;

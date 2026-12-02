@@ -395,10 +395,11 @@ export function render3D(t) {
     state.bokeh.uniforms.focus.value = state.camera.position.distanceTo(state.camLook);
     state.bokeh.uniforms.aperture.value = ap * 0.001 * (state.TL.style?.dof ?? 1);
   }
-  state.bloom.strength =
-    s.set === 'map' || s.set === 'kit'
-      ? (s.bloom ?? 0.12)
-      : (s.bloom ?? (s.time === 'night' || s.time === 'spooky' ? 0.6 : (state.TL.style?.bloom ?? 0.35)));
+  if (state.bloom)
+    state.bloom.strength =
+      s.set === 'map' || s.set === 'kit'
+        ? (s.bloom ?? 0.12)
+        : (s.bloom ?? (s.time === 'night' || s.time === 'spooky' ? 0.6 : (state.TL.style?.bloom ?? 0.35)));
   {
     const PP = s._props.find((P) => P.portal && P.o.visible);
     if (PP) drawPortal(PP);

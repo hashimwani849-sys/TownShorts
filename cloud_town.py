@@ -278,7 +278,7 @@ def main() -> None:
     ap.add_argument("--story", default=os.environ.get("TOWN_STORY", "").strip())
     ap.add_argument("--workers", type=int, default=int(os.environ.get("TOWN_WORKERS", "4")))
     ap.add_argument("--blur", type=int, default=int(os.environ.get("TOWN_BLUR", "1")))
-    ap.add_argument("--scale", type=float, default=float(os.environ.get("TOWN_SCALE", "1.0")))
+    ap.add_argument("--scale", type=float, default=float(os.environ.get("TOWN_SCALE", "0.67")))
     args = ap.parse_args()
 
     state = load_state()
