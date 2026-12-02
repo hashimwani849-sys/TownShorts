@@ -60,7 +60,7 @@ jobs:
       - name: Install dependencies and verify Chrome + FFmpeg
         run: |
           npm ci || npm install
-          python -m pip install -r requirements.txt
+          python -m pip install -r requirements.txt pillow
           mkdir -p tools/audio/tts/models
           if [ ! -f tools/audio/tts/models/kokoro-v1.0.int8.onnx ]; then
             curl -L --fail -o tools/audio/tts/models/kokoro-v1.0.int8.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
@@ -68,7 +68,10 @@ jobs:
           if [ ! -f tools/audio/tts/models/voices-v1.0.bin ]; then
             curl -L --fail -o tools/audio/tts/models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
           fi
-          command -v ffmpeg && ffmpeg -version | head -n 1
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
           CHROME_BIN=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
           if [ -z "$CHROME_BIN" ]; then
             sudo apt-get update && sudo apt-get install -y chromium-browser
