@@ -17,11 +17,84 @@ export const SKELETONS = { r15: { url: '/assets/models/rigs/r15/', rig: null, ge
 const Q = (q) => new THREE.Quaternion(-q[0], q[1], -q[2], q[3]); // roblox quaternion -> engine
 const P = (p) => new THREE.Vector3(-p[0], p[1], -p[2]); // roblox position -> engine
 
+function proceduralR15Rig() {
+  const IQ = [0, 0, 0, 1];
+  const cf = (p, q = IQ) => ({ p, q });
+  const parts = [
+    { name: 'HumanoidRootPart', size: [2, 2, 1], cf: cf([0, 0, 0]) },
+    { name: 'LowerTorso', size: [1.991, 0.401, 1.004], cf: cf([0, -0.8, 0]), mesh: 'LowerTorso.json' },
+    { name: 'UpperTorso', size: [1.943, 1.698, 1.004], cf: cf([0, 0.25, 0]), mesh: 'UpperTorso.json' },
+    { name: 'Head', size: [1.159, 1.182, 1.161], cf: cf([0, 1.674, 0]), mesh: 'Head.json' },
+    { name: 'RightUpperArm', size: [1.001, 1.242, 1.002], cf: cf([1.472, 0.428, 0]), mesh: 'RightUpperArm.json' },
+    { name: 'LeftUpperArm', size: [1.001, 1.242, 1.002], cf: cf([-1.472, 0.428, 0]), mesh: 'LeftUpperArm.json' },
+    { name: 'RightLowerArm', size: [1.001, 1.118, 1.002], cf: cf([1.472, -0.202, 0]), mesh: 'RightLowerArm.json' },
+    { name: 'LeftLowerArm', size: [1.001, 1.118, 1.002], cf: cf([-1.472, -0.202, 0]), mesh: 'LeftLowerArm.json' },
+    { name: 'RightHand', size: [0.984, 0.316, 1.028], cf: cf([1.472, -0.865, 0]), mesh: 'RightHand.json' },
+    { name: 'LeftHand', size: [0.984, 0.316, 1.028], cf: cf([-1.472, -0.865, 0]), mesh: 'LeftHand.json' },
+    { name: 'RightUpperLeg', size: [0.993, 1.363, 0.973], cf: cf([0.498, -1.471, 0]), mesh: 'RightUpperLeg.json' },
+    { name: 'LeftUpperLeg', size: [0.993, 1.363, 0.973], cf: cf([-0.498, -1.471, 0]), mesh: 'LeftUpperLeg.json' },
+    { name: 'RightLowerLeg', size: [0.993, 1.301, 0.973], cf: cf([0.498, -2.334, 0]), mesh: 'RightLowerLeg.json' },
+    { name: 'LeftLowerLeg', size: [0.993, 1.301, 0.973], cf: cf([-0.498, -2.334, 0]), mesh: 'LeftLowerLeg.json' },
+    { name: 'RightFoot', size: [1.009, 0.312, 1.001], cf: cf([0.498, -3.036, 0]), mesh: 'RightFoot.json' },
+    { name: 'LeftFoot', size: [1.009, 0.312, 1.001], cf: cf([-0.498, -3.036, 0]), mesh: 'LeftFoot.json' },
+  ];
+  const joints = [
+    { name: 'Root', parent: 'HumanoidRootPart', child: 'LowerTorso', c0: cf([0, -1.0, 0]), c1: cf([0, -0.2, 0]) },
+    { name: 'Waist', parent: 'LowerTorso', child: 'UpperTorso', c0: cf([0, 0.2, 0]), c1: cf([0, -0.849, 0]) },
+    { name: 'Neck', parent: 'UpperTorso', child: 'Head', c0: cf([0, 0.849, 0]), c1: cf([0, -0.576, 0]) },
+    { name: 'RightShoulder', parent: 'UpperTorso', child: 'RightUpperArm', c0: cf([0.972, 0.598, 0]), c1: cf([-0.501, 0.419, 0]) },
+    { name: 'LeftShoulder', parent: 'UpperTorso', child: 'LeftUpperArm', c0: cf([-0.972, 0.598, 0]), c1: cf([0.501, 0.419, 0]) },
+    { name: 'RightElbow', parent: 'RightUpperArm', child: 'RightLowerArm', c0: cf([0, -0.355, 0]), c1: cf([0, 0.275, 0]) },
+    { name: 'LeftElbow', parent: 'LeftUpperArm', child: 'LeftLowerArm', c0: cf([0, -0.355, 0]), c1: cf([0, 0.275, 0]) },
+    { name: 'RightWrist', parent: 'RightLowerArm', child: 'RightHand', c0: cf([0, -0.532, 0]), c1: cf([0, 0.132, 0]) },
+    { name: 'LeftWrist', parent: 'LeftLowerArm', child: 'LeftHand', c0: cf([0, -0.532, 0]), c1: cf([0, 0.132, 0]) },
+    { name: 'RightHip', parent: 'LowerTorso', child: 'RightUpperLeg', c0: cf([0.498, -0.2, 0]), c1: cf([0, 0.471, 0]) },
+    { name: 'LeftHip', parent: 'LowerTorso', child: 'LeftUpperLeg', c0: cf([-0.498, -0.2, 0]), c1: cf([0, 0.471, 0]) },
+    { name: 'RightKnee', parent: 'RightUpperLeg', child: 'RightLowerLeg', c0: cf([0, -0.449, 0]), c1: cf([0, 0.413, 0]) },
+    { name: 'LeftKnee', parent: 'LeftUpperLeg', child: 'LeftLowerLeg', c0: cf([0, -0.449, 0]), c1: cf([0, 0.413, 0]) },
+    { name: 'RightAnkle', parent: 'RightLowerLeg', child: 'RightFoot', c0: cf([0, -0.597, 0]), c1: cf([0, 0.106, 0]) },
+    { name: 'LeftAnkle', parent: 'LeftLowerLeg', child: 'LeftFoot', c0: cf([0, -0.597, 0]), c1: cf([0, 0.106, 0]) },
+  ];
+  const gripQ = [-0.707107, 0, 0, 0.707107];
+  const attachments = {
+    HumanoidRootPart: { RootAttachment: cf([0, 0, 0]) },
+    LowerTorso: { WaistCenterAttachment: cf([0, -0.2, 0]), WaistFrontAttachment: cf([0, -0.2, -0.502]), WaistBackAttachment: cf([0, -0.2, 0.502]) },
+    UpperTorso: { BodyFrontAttachment: cf([0, -0.212, -0.502]), BodyBackAttachment: cf([0, -0.212, 0.502]), LeftCollarAttachment: cf([-0.972, 0.849, 0]), RightCollarAttachment: cf([0.972, 0.849, 0]), NeckAttachment: cf([0, 0.849, 0]) },
+    Head: { HatAttachment: cf([0, 0.59, 0]), HairAttachment: cf([0, 0.59, 0]), FaceFrontAttachment: cf([0, 0, -0.581]), FaceCenterAttachment: cf([0, -0.092, 0]) },
+    LeftUpperArm: { LeftShoulderAttachment: cf([0, 0.621, 0]) },
+    RightUpperArm: { RightShoulderAttachment: cf([0, 0.621, 0]) },
+    LeftHand: { LeftGripAttachment: cf([0, -0.158, 0], gripQ) },
+    RightHand: { RightGripAttachment: cf([0, -0.158, 0], gripQ) },
+    LeftFoot: { LeftFootAttachment: cf([-0.018, -0.16, -0.05]) },
+    RightFoot: { RightFootAttachment: cf([0.018, -0.16, -0.05]) },
+  };
+  return { name: 'r15', hipHeight: 2.192, height: 5.458, soleY: -3.192, order: parts.map((p) => p.name), parts, joints, attachments };
+}
+
 export async function loadSkeleton(name = 'r15') {
   const S = SKELETONS[name];
   if (!S) throw new Error('unknown skeleton ' + name);
   if (S.rig) return S;
-  const rig = await (await fetch(S.url + 'rig.json')).json();
+  let rig = null;
+  try {
+    const res = await fetch(S.url + 'rig.json');
+    if (res.ok) rig = await res.json();
+  } catch {}
+  if (!rig) {
+    rig = proceduralR15Rig();
+    for (const p of rig.parts) {
+      if (!p.mesh) continue;
+      const [sx, sy, sz] = p.size;
+      const g = p.name === 'Head' ? new THREE.CylinderGeometry(sx * 0.5, sx * 0.5, sy, 24, 1) : new THREE.BoxGeometry(sx, sy, sz);
+      g.computeBoundingBox();
+      g.computeBoundingSphere();
+      S.geo[p.name] = g;
+    }
+    S.rig = rig;
+    S.byName = Object.fromEntries(rig.parts.map((p) => [p.name, p]));
+    S.jointByName = Object.fromEntries(rig.joints.map((j) => [j.name, j]));
+    return S;
+  }
   await Promise.all(
     rig.parts
       .filter((p) => p.mesh)
