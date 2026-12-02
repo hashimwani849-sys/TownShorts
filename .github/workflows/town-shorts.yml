@@ -1,0 +1,102 @@
+name: TownShorts Cloud Publisher
+
+on:
+  schedule:
+    # 8:30 PM IST = 15:00 UTC daily (staggered 1h after NoMercyClips)
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode'
+        required: true
+        default: 'test_render'
+        type: choice
+        options:
+          - test_render
+          - auto
+      story:
+        description: 'Optional story slug (e.g. bored-emergency, loudest-mayor)'
+        required: false
+        default: ''
+        type: string
+      scale:
+        description: 'Render scale (1.0 = 1080x1920, 0.5 = 540x960 fast preview)'
+        required: false
+        default: '1.0'
+        type: string
+
+concurrency:
+  group: town-shorts-runner
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Restore Kokoro models, TTS cache, and state
+        uses: actions/cache@v4
+        with:
+          path: |
+            tools/audio/tts/models
+            cache/tts
+            runner_data
+          key: town-cache-v1-${{ github.run_id }}
+          restore-keys: |
+            town-cache-v1-
+
+      - name: Install dependencies and verify Chrome + FFmpeg
+        run: |
+          npm ci || npm install
+          python -m pip install -r requirements.txt
+          mkdir -p tools/audio/tts/models
+          if [ ! -f tools/audio/tts/models/kokoro-v1.0.int8.onnx ]; then
+            curl -L --fail -o tools/audio/tts/models/kokoro-v1.0.int8.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
+          fi
+          if [ ! -f tools/audio/tts/models/voices-v1.0.bin ]; then
+            curl -L --fail -o tools/audio/tts/models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          fi
+          command -v ffmpeg && ffmpeg -version | head -n 1
+          CHROME_BIN=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
+          if [ -z "$CHROME_BIN" ]; then
+            sudo apt-get update && sudo apt-get install -y chromium-browser
+          fi
+          command -v google-chrome || command -v chromium || command -v chromium-browser
+
+      - name: Render (and publish in auto mode)
+        env:
+          CLOUD_MODE: ${{ github.event_name == 'schedule' && 'auto' || inputs.mode }}
+          TOWN_STORY: ${{ inputs.story || '' }}
+          TOWN_SCALE: ${{ inputs.scale || '1.0' }}
+          TOWN_WORKERS: '4'
+          TOWN_BLUR: '1'
+          CLOUD_MAX_DAILY_UPLOADS: '1'
+          CLOUD_MIN_UPLOAD_GAP_SEC: '28800'
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          TOWN_YT_ACCOUNTS_JSON: ${{ secrets.TOWN_YT_ACCOUNTS_JSON }}
+        run: |
+          python cloud_town.py
+
+      - name: Upload rendered Short artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-town-short-${{ github.run_id }}
+          path: |
+            publish/*/*.mp4
+            publish/*/youtube.txt
+          if-no-files-found: ignore
+          retention-days: 7

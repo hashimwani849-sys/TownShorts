@@ -166,8 +166,8 @@ try {
     : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
   browser = await puppeteer.launch({
     executablePath: CHROME,
-    headless: 'new',
-    args: ['--no-sandbox', ...gl, `--window-size=${TL.width},${TL.height}`],
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', ...gl, `--window-size=${TL.width},${TL.height}`],
   });
   async function openPage() {
     const page = await browser.newPage();

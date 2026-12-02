@@ -48,7 +48,32 @@ function spotTex() {
   return SPOT;
 }
 export async function buildCreature(spec) {
-  const gltf = await load(spec.model);
+  let gltf;
+  try {
+    gltf = await load(spec.model);
+  } catch (e) {
+    console.warn('creature model missing, using procedural block creature:', spec.model);
+    const root = new THREE.Group(), body = new THREE.Group();
+    root.add(body);
+    const H = spec.height || UNITS_PER_M * (spec.scale || 1);
+    const mat = new THREE.MeshStandardMaterial({ color: spec.recolor || spec.tint || '#5c6bc0', roughness: 0.5 });
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(H * 0.65, H * 0.7, H * 0.9), mat);
+    torso.position.y = H * 0.45;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(H * 0.5, H * 0.45, H * 0.5), mat);
+    head.position.set(0, H * 0.85, H * 0.42);
+    body.add(torso, head);
+    return {
+      root,
+      body,
+      spec: { ...spec, scale: H / 5.2 },
+      creature: true,
+      height: H,
+      clips: [],
+      update(st, t) {
+        body.position.y = st.anim === 'fly' ? H * 0.4 + Math.sin(t * 4) * 0.25 : Math.abs(Math.sin(t * 6)) * (st.f || 0) * 0.15;
+      },
+    };
+  }
   const model = SkeletonUtils.clone(gltf.scene);
   const root = new THREE.Group(),
     body = new THREE.Group();

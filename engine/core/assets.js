@@ -21,8 +21,16 @@ export { envify } from './portals.js';
 // Exported Roblox maps (glTF from Studio, units = studs, Roblox world coords). Merged per material for speed.
 export async function loadMap(file) {
   if (state.MAPS[file]) return state.MAPS[file];
-  const L = new GLTFLoader();
-  const gltf = await L.loadAsync(`/assets/maps/${file}.glb`).catch(() => L.loadAsync(`/assets/maps/${file}.gltf`));
+  let gltf;
+  try {
+    const L = new GLTFLoader();
+    gltf = await L.loadAsync(`/assets/maps/${file}.glb`).catch(() => L.loadAsync(`/assets/maps/${file}.gltf`));
+  } catch (e) {
+    console.warn('map missing, using procedural fallback:', file);
+    const g = buildSet('street', {}, 7);
+    g.userData.isMap = true;
+    return (state.MAPS[file] = g);
+  }
   gltf.scene.updateMatrixWorld(true);
   const buckets = new Map();
   gltf.scene.traverse((o) => {
@@ -81,10 +89,27 @@ export async function loadMap(file) {
 
 // Polyfork kits (assets/models/kits/<kit>/kit.mjs builds the composed place, metres) scaled to studs.
 export const KS = 3.4;
+export function kitFallbackSet(id = '', setOpts = {}) {
+  const s = `${id} ${setOpts?.near || ''}`.toLowerCase();
+  if (s.includes('hospital') || s.includes('lab') || s.includes('office') || s.includes('classroom')) return 'classroom';
+  if (s.includes('cafe') || s.includes('restaurant') || s.includes('shop')) return 'store';
+  if (s.includes('space')) return 'skyrealm';
+  if (s.includes('camp') || s.includes('pirate') || s.includes('dock')) return 'dock';
+  if (s.includes('farm') || s.includes('forest')) return 'forest';
+  if (s.includes('skate') || s.includes('park')) return 'park';
+  if (s.includes('tokyo') || s.includes('japan') || s.includes('city')) return 'city';
+  return 'street';
+}
 export async function loadKit(id) {
-  if (state.KITS[id]) return state.KITS[id];
+  if (id in state.KITS) return state.KITS[id];
   const base = `/assets/models/kits/${id}/`;
-  const mod = await import(base + 'kit.mjs');
+  let mod;
+  try {
+    mod = await import(base + 'kit.mjs');
+  } catch (e) {
+    console.warn('kit missing, using procedural fallback:', id);
+    return (state.KITS[id] = null);
+  }
   const place = await mod.buildKit({ folder: base, people: 'none' });
   try {
     await place.surround();
@@ -242,9 +267,10 @@ export function clouds(seed, night) {
 
 export function prepAssets(s) {
   s._ready = true;
-  const setKey = `${s.set}|${s.time}|${s.seed || 7}|${JSON.stringify(s.setOpts || {})}|${JSON.stringify(s.treat || '')}`;
-  if (s.set === 'kit') {
-    const K = state.KITS[s.setOpts.kit];
+  const K = s.set === 'kit' ? state.KITS[s.setOpts?.kit] : null;
+  const effectiveSet = s.set === 'kit' && !K ? kitFallbackSet(s.setOpts?.kit, s.setOpts) : s.set;
+  const setKey = `${effectiveSet}|${s.time}|${s.seed || 7}|${JSON.stringify(s.setOpts || {})}|${JSON.stringify(s.treat || '')}`;
+  if (s.set === 'kit' && K) {
     if (!K.wrap.parent) {
       K.wrap.visible = false;
       state.scene.add(K.wrap);
@@ -253,7 +279,7 @@ export function prepAssets(s) {
     s._set = K.wrap;
     s._interior = !!(K.place?.interior || s.setOpts?.interior);
     s._kit = K;
-  } else if (s.set === 'map') {
+  } else if (effectiveSet === 'map') {
     const f = s.setOpts?.file || 'brookhaven';
     const k = 'map|' + f;
     if (!state.sets[k]) {
@@ -266,9 +292,9 @@ export function prepAssets(s) {
     s._interior = false;
   } else if (!state.sets[setKey]) {
     const night = s.time === 'night' || s.time === 'spooky';
-    const g = buildSet(s.set, { ...(s.setOpts || {}), night }, s.seed || 7);
+    const g = buildSet(effectiveSet, { ...(s.setOpts || {}), night }, s.seed || 7);
     if (s.treat && s.treat !== 'none') applyTreat(g, s.treat);
-    if (!INTERIOR.has(s.set) && s.set !== 'studio') {
+    if (!INTERIOR.has(effectiveSet) && effectiveSet !== 'studio') {
       const cl = clouds((s.seed || 7) + 3, night);
       g.add(cl);
       g.userData.clouds = cl;
@@ -277,9 +303,9 @@ export function prepAssets(s) {
     state.scene.add(g);
     state.sets[setKey] = g;
   }
-  if (s.set !== 'map' && s.set !== 'kit') {
+  if (effectiveSet !== 'map' && !(s.set === 'kit' && K)) {
     s._set = state.sets[setKey];
-    s._interior = INTERIOR.has(s.set);
+    s._interior = INTERIOR.has(effectiveSet);
   }
   envify(s._set);
   // props

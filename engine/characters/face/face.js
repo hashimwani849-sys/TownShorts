@@ -5,10 +5,13 @@ import { FACE2, composeV2, resolveV2, drawEyes, drawBrows, drawTears, browsOf, p
 
 let ATLAS = null;
 export async function loadFaceAtlas(url = '/assets/textures/faces/faces_atlas.png') {
-  ATLAS = await new Promise((ok, no) => {
+  ATLAS = await new Promise((ok) => {
     const i = new Image();
     i.onload = () => ok(i);
-    i.onerror = no;
+    i.onerror = () => {
+      console.warn('face atlas missing, using procedural fallback:', url);
+      ok(null);
+    };
     i.src = url;
   });
 }
@@ -106,7 +109,56 @@ const EXPR = {
 };
 const SPLIT = 250;
 const faceCache = {};
+function proceduralFallback(g, expr, open, blink, extra) {
+  const eMap = {
+    angry: { eyes: { k: 'oval', slant: 0.45 }, brows: 'angry', mouth: { w: 58, o: open ? 64 : 18, smile: -0.45, cy: 312 } },
+    furious: { eyes: { k: 'round', rx: 38, ry: 40, pr: 11, slant: 0.55 }, brows: 'angry', mouth: { w: 68, o: open ? 86 : 42, grit: 1, cy: 306 }, lines: 1 },
+    evil: { eyes: { k: 'oval', slant: 0.45 }, brows: 'angry', mouth: { w: 72, o: open ? 68 : 22, smile: 0.8, teeth: 1, cy: 304 } },
+    sad: { eyes: { k: 'oval' }, brows: 'worried', mouth: { w: 56, o: open ? 48 : 12, smile: -0.65, cy: 314 } },
+    teary: { eyes: { k: 'round', rx: 38, ry: 42, pr: 15 }, brows: 'worried', mouth: { w: 56, o: open ? 56 : 14, smile: -0.65, cy: 314 }, tears: 1 },
+    cry: { eyes: { k: 'arc', up: 0 }, brows: 'worried', mouth: { w: 66, o: 96, smile: -0.55, rt: 10, tongue: 1, cy: 306 }, tears: 1 },
+    heartbroken: { eyes: { k: 'round', rx: 38, ry: 42, pr: 15 }, brows: 'worried', mouth: { w: 60, o: open ? 62 : 14, smile: -0.75, cy: 314 }, tears: 1 },
+    worried: { eyes: { k: 'round', rx: 40, ry: 44, pr: 13 }, brows: 'worried', mouth: { w: 58, o: open ? 56 : 14, smile: -0.45, cy: 312 } },
+    scared: { eyes: { k: 'round', rx: 44, ry: 48, pr: 8 }, brows: 'worried', mouth: { w: 58, o: open ? 90 : 48, rt: 18, cy: 306 } },
+    nervous: { eyes: { k: 'round', rx: 40, ry: 44, pr: 13 }, brows: 'worried', mouth: { w: 60, o: open ? 50 : 28, grit: 1, cy: 312 }, sweat: 1 },
+    shocked: { eyes: { k: 'round', rx: 46, ry: 48, pr: 7 }, brows: 'raised', mouth: { w: 52, o: open ? 116 : 86, rt: 26, cy: 300 }, lines: 1 },
+    scream: { eyes: { k: 'round', rx: 45, ry: 48, pr: 6 }, brows: 'raised', mouth: { w: 64, o: 136, rt: 30, teeth: 2, tongue: 1, cy: 292 }, lines: 1 },
+    horrified: { eyes: { k: 'round', rx: 46, ry: 48, pr: 6 }, brows: 'raised', mouth: { w: 64, o: 128, rt: 28, teeth: 2, cy: 294 }, lines: 1 },
+    panic: { eyes: { k: 'round', rx: 44, ry: 47, pr: 7 }, brows: 'worried', mouth: { w: 62, o: 112, rt: 24, teeth: 1, cy: 298 }, sweat: 1 },
+    surprised: { eyes: { k: 'round', rx: 40, ry: 44, pr: 12 }, brows: 'raised', mouth: { w: 46, o: open ? 94 : 68, rt: 22, cy: 306 } },
+    laugh: { eyes: { k: 'arc', up: 1 }, brows: 'raised', mouth: { w: 78, o: open ? 96 : 64, smile: 0.75, teeth: 1, tongue: 1, cy: 296 } },
+    whee: { eyes: { k: 'arc', up: 1 }, brows: 'raised', mouth: { w: 78, o: 88, smile: 0.85, teeth: 1, tongue: 1, cy: 296 }, blush: 1 },
+    grin: { eyes: { k: 'oval' }, brows: 'raised', mouth: { w: 74, o: open ? 84 : 52, smile: 0.75, teeth: 1, cy: 300 } },
+    smug: { eyes: { k: 'oval', lid: 0.25 }, brows: 'one_raised_l', mouth: { w: 62, o: open ? 50 : 12, smile: 0.6, asym: 0.55, cy: 308 } },
+    sly: { eyes: { k: 'oval', lid: 0.3 }, brows: 'one_raised_r', mouth: { w: 62, o: open ? 48 : 12, smile: 0.55, asym: 0.6, cy: 308 } },
+    skeptical: { eyes: { k: 'oval', lid: 0.2 }, brows: 'one_raised_l', mouth: { w: 50, o: open ? 42 : 8, smile: -0.1, asym: 0.4, cy: 312 } },
+    curious: { eyes: { k: 'round', rx: 38, ry: 42, pr: 14 }, brows: 'one_raised_l', mouth: { w: 42, o: open ? 56 : 24, rt: 16, cy: 312 } },
+    sleepy: { eyes: { k: 'arc', up: 0 }, brows: 'flat', mouth: { w: 40, o: open ? 40 : 12, smile: 0.1, cy: 314 } },
+    bored: { eyes: { k: 'oval', lid: 0.45 }, brows: 'flat', mouth: { w: 48, o: open ? 38 : 8, smile: -0.2, cy: 314 } },
+    deadpan: { eyes: { k: 'oval', lid: 0.4 }, brows: 'flat', mouth: { w: 50, o: open ? 36 : 6, smile: 0, cy: 314 } },
+    neutral: { eyes: { k: 'oval' }, brows: 'flat', mouth: { w: 52, o: open ? 48 : 10, smile: 0.15, cy: 310 } },
+    happy: { eyes: { k: 'oval' }, brows: 'raised', mouth: { w: 70, o: open ? 72 : 14, smile: 0.8, teeth: open ? 1 : 0, cy: 302 } },
+  };
+  const d = eMap[expr] || eMap.happy;
+  composeV2(g, {
+    eyes: d.eyes,
+    gz: [[0, 0], [0, 0]],
+    blink,
+    ph: 0,
+    brows: browsOf(d.brows),
+    mouth: d.mouth,
+    tears: d.tears,
+    tph: 0.3,
+    sweat: d.sweat,
+    lines: d.lines,
+    blush: d.blush || extra.blush,
+  });
+}
 function paintAtlas(g, expr, open, blink, extra) {
+  if (!ATLAS) {
+    proceduralFallback(g, expr, open, blink, extra);
+    return;
+  }
   // the original atlas composition (unchanged): eyes cell + mouth cell + procedural extras
   const [E, Mc, O] = EXPR[expr] || EXPR.happy;
   const cell = (name, y0, y1) => {

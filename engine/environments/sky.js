@@ -118,6 +118,52 @@ const GEN = {
   },
 };
 
+function fallbackCanvas(c) {
+  const cv = document.createElement('canvas');
+  cv.width = 2048;
+  cv.height = 1024;
+  const g = cv.getContext('2d');
+  const top = (c.hemi && c.hemi[0]) || '#7ec8ff';
+  const bot = (c.fog && c.fog[0]) || '#cfe6ff';
+  const gr = g.createLinearGradient(0, 0, 0, cv.height);
+  if (c.time === 'night' || c.time === 'spooky') {
+    gr.addColorStop(0, '#0a1026');
+    gr.addColorStop(0.48, top);
+    gr.addColorStop(0.55, bot);
+    gr.addColorStop(1, bot);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, cv.width, cv.height);
+    let sd = 17;
+    const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 650; i++) {
+      g.fillStyle = `rgba(255,255,255,${0.25 + R() * 0.75})`;
+      const s = 1 + R() * 2;
+      g.fillRect(R() * cv.width, R() * cv.height * 0.48, s, s);
+    }
+  } else {
+    gr.addColorStop(0, '#3e92f5');
+    gr.addColorStop(0.38, top);
+    gr.addColorStop(0.54, bot);
+    gr.addColorStop(1, bot);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, cv.width, cv.height);
+    let sd = 23;
+    const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 90; i++) {
+      const x = R() * cv.width, y = cv.height * (0.1 + R() * 0.34);
+      g.fillStyle = `rgba(255,255,255,${0.12 + R() * 0.16})`;
+      g.beginPath();
+      g.ellipse(x, y, 50 + R() * 140, 12 + R() * 24, 0, 0, 7);
+      g.fill();
+    }
+  }
+  const eq = new THREE.CanvasTexture(cv);
+  eq.colorSpace = THREE.SRGBColorSpace;
+  eq.mapping = THREE.EquirectangularReflectionMapping;
+  eq.needsUpdate = true;
+  return eq;
+}
+
 async function load(name) {
   if (TEX[name]) return TEX[name];
   const c = CFG[name];
@@ -125,15 +171,24 @@ async function load(name) {
   let t,
     flip = 1;
   if (c.faces) {
-    const ims = await Promise.all(FACES.map((f) => img(`/${c.faces}/${f}.${c.ext || 'png'}`)));
-    ims[2] = turned(ims[2], c.upRot);
-    ims[3] = turned(ims[3], c.dnRot);
-    t = new THREE.CubeTexture(ims);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.generateMipmaps = false;
-    t.minFilter = THREE.LinearFilter;
-    t.needsUpdate = true;
-    flip = -1;
+    try {
+      const ims = await Promise.all(FACES.map((f) => img(`/${c.faces}/${f}.${c.ext || 'png'}`)));
+      ims[2] = turned(ims[2], c.upRot);
+      ims[3] = turned(ims[3], c.dnRot);
+      t = new THREE.CubeTexture(ims);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.generateMipmaps = false;
+      t.minFilter = THREE.LinearFilter;
+      t.needsUpdate = true;
+      flip = -1;
+    } catch (e) {
+      console.warn('sky cubemap missing, using procedural fallback:', name);
+      const eq = fallbackCanvas(c);
+      const rt = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType });
+      rt.fromEquirectangularTexture(renderer, eq);
+      eq.dispose();
+      t = rt.texture;
+    }
   } else {
     let eq;
     if (c.gen) {
@@ -143,7 +198,14 @@ async function load(name) {
       let sd = 11;
       GEN[c.gen](cv.getContext('2d'), 4096, 2048, () => (sd = (sd * 16807) % 2147483647) / 2147483647);
       eq = new THREE.CanvasTexture(cv);
-    } else eq = new THREE.Texture(await img('/' + c.file));
+    } else {
+      try {
+        eq = new THREE.Texture(await img('/' + c.file));
+      } catch (e) {
+        console.warn('sky image missing, using procedural fallback:', c.file);
+        eq = fallbackCanvas(c);
+      }
+    }
     eq.colorSpace = THREE.SRGBColorSpace;
     eq.mapping = THREE.EquirectangularReflectionMapping;
     eq.needsUpdate = true;
