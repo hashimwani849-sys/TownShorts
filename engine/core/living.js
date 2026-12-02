@@ -95,16 +95,17 @@ export function buildExtras(n) {
 export const CROWD_MAX = 24,
   crowdN = (s) => Math.min(CROWD_MAX, s.crowd?.n || 0);
 export const extrasWanted = (s) =>
-  s.set === 'kit' && !s._interior ? Math.max(0, Math.min(8, s.extras ?? state.TL.style?.extras ?? 0)) : 0;
+  s.set === 'kit' && s._kit && !s._interior ? Math.max(0, Math.min(8, s.extras ?? state.TL.style?.extras ?? 0)) : 0;
 
 export function planExtras(s) {
   // clear standing spots (and, where there is room, a straight clear stretch to walk) from the kit's own collision data
   const n = extrasWanted(s),
-    key = s.setOpts.kit + JSON.stringify(s.setOpts) + n;
+    key = (s.setOpts?.kit || s.set) + JSON.stringify(s.setOpts || {}) + n;
   if (state.extraPlans.has(key)) return state.extraPlans.get(key);
   const out = [],
     K = s._kit,
-    P = K.place;
+    P = K?.place;
+  if (!K || !P) return out;
   let sd = 99;
   const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   try {

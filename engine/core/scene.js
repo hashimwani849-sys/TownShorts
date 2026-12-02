@@ -78,6 +78,9 @@ export async function init(timeline) {
   await document.fonts.load('600 80px "Fredoka"');
   state.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   state.renderer.setSize(W, H, false);
+  const gl = state.renderer.getContext();
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const isSoftGL = /swiftshader|llvmpipe|software/i.test(dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '');
   state.renderer.shadowMap.enabled = true;
   state.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   state.renderer.toneMapping =
@@ -96,7 +99,7 @@ export async function init(timeline) {
   state.scene.add(state.amb);
   state.sun = new THREE.DirectionalLight('#fff4e0', 2.6);
   state.sun.castShadow = true;
-  state.sun.shadow.mapSize.set(4096, 4096);
+  state.sun.shadow.mapSize.set(isSoftGL ? 1024 : 4096, isSoftGL ? 1024 : 4096);
   Object.assign(state.sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 });
   state.sun.shadow.bias = -0.0005;
   state.sun.shadow.normalBias = 0.03;
@@ -121,7 +124,7 @@ export async function init(timeline) {
   } catch (e) {
     console.warn('anims: ' + e.message);
   } // TL.anims = every config/anims*.json merged by the pipeline
-  const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: isSoftGL ? 0 : 4 });
   state.composer = new EffectComposer(state.renderer, rt);
   state.composer.addPass(new RenderPass(state.scene, state.camera));
   if (TL.style?.ao === true) {

@@ -75,7 +75,7 @@ export function render3D(t) {
       placeMap(s._set, s);
       state.occluders.delete(s._set);
     }
-    if (s.set === 'kit') {
+    if (s.set === 'kit' && s._kit) {
       placeKit(s._kit, s);
       state.occluders.delete(s._set);
     }
