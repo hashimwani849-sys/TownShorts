@@ -2,8 +2,8 @@ name: TownShorts Cloud Publisher
 
 on:
   schedule:
-    # 8:30 PM IST = 15:00 UTC daily (staggered 1h after NoMercyClips)
-    - cron: '0 15 * * *'
+    # Start render at 8:15 PM IST (14:45 UTC) so 12m render lands right at ~8:30 PM IST golden hour
+    - cron: '45 14 * * *'
   workflow_dispatch:
     inputs:
       mode:
