@@ -8,6 +8,7 @@ tools/audio/tts/models/
 # generated output and caches (cache/out = per-story work folders)
 cache/
 publish/
+runner_data/
 tmp/
 tests/golden/
 
