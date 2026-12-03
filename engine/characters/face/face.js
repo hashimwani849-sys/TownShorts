@@ -333,7 +333,7 @@ export function faceTexture2(expr, lvl, blink, o = {}, extra = {}) {
           ey: kd.cy,
           ph: 0,
         });
-      } else {
+      } else if (ATLAS) {
         const [x0, y0, x1, y1] = kd.box,
           [r, c] = CELL[E],
           w = x1 - x0 + 4,
@@ -345,6 +345,15 @@ export function faceTexture2(expr, lvl, blink, o = {}, extra = {}) {
         ].forEach(([sx, v]) =>
           g.drawImage(ATLAS, c * 512 + sx - 2, r * 512 + y0 - 2, w, h, sx - 2 + v[0] * 9, y0 - 2 + v[1] * 8, w, h),
         );
+      } else {
+        clearEyes();
+        drawEyes(g, {
+          eyes: { k: 'oval', lid: kd.lid, slant: kd.slant },
+          gz: gz.map((v) => [v[0] * 0.7, v[1] * 0.7]),
+          blink: false,
+          ey: 205,
+          ph: 0,
+        });
       }
     }
     if (o.br) drawBrows(g, browsOf(o.br));
