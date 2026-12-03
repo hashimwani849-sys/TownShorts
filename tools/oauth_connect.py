@@ -51,6 +51,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path in ("/", "/start"):
+            self.send_response(302)
+            self.send_header("Location", auth_url)
+            self.end_headers()
+            return
         if parsed.path != "/oauth/youtube/callback":
             self._html(200, "TownShorts YouTube Connect", f'<a href="{html.escape(auth_url)}">Click here to sign in with Google</a>')
             return
@@ -107,6 +112,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    http.server.HTTPServer.allow_reuse_address = True
     srv = http.server.HTTPServer(("127.0.0.1", PORT), Handler)
     print(f"AUTH_URL|{auth_url}", flush=True)
     while not Handler.done:
