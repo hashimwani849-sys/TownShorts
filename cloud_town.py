@@ -295,6 +295,9 @@ def main() -> None:
     now = time.time()
 
     if args.mode == "auto":
+        if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and datetime.now(IST).hour < 19:
+            print(f"[SKIP] Scheduled run outside golden evening window ({datetime.now(IST).strftime('%H:%M IST')}). Waiting for 8:15 PM IST window.", flush=True)
+            return
         if today_count >= MAX_DAILY_UPLOADS:
             print(f"[SKIP] Daily IST quota already reached ({today}: {today_count}/{MAX_DAILY_UPLOADS})", flush=True)
             return
