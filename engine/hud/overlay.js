@@ -138,20 +138,31 @@ export function drawOverlays(g, W, H, s, lt, t, TL) {
     g.fillStyle = `rgba(0,0,0,${clamp01((lt - (s.dur - 0.5)) / 0.5)})`;
     g.fillRect(0, 0, W, H);
   }
-  // hook title (top)
+  // hook title (top pill banner, clear of Shorts top/bottom chrome)
   if (s.title) {
-    const k = ease(clamp01(lt / 0.25));
-    const size = W * (s.titleSize || 0.1);
+    const k = ease(clamp01(lt / 0.18));
+    const size = W * (s.titleSize || 0.068);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    const lines = wrap(g, s.title, W * 0.86, size);
+    const lines = wrap(g, s.title, W * 0.82, size);
+    const maxLineW = Math.max(...lines.map((ln) => g.measureText(ln).width), W * 0.35);
+    const boxW = Math.min(W * 0.9, maxLineW + size * 1.1);
+    const boxX = (W - boxW) / 2;
+    const topY = H * 0.125;
+    const bh = lines.length * size * 1.2 + size * 0.65;
+    const boxY = topY - size * 0.62;
     g.save();
     g.globalAlpha = k;
-    g.translate(0, (1 - k) * -40);
-    const bh = lines.length * size * 1.15 + size * 0.7;
-    g.fillStyle = s.titleBg || 'rgba(0,0,0,.0)';
-    g.fillRect(0, H * 0.12 - size * 0.6, W, bh);
-    lines.forEach((ln, i) => strokeText(g, ln, W / 2, H * 0.12 + i * size * 1.15, size, s.titleColor || '#ffffff'));
+    g.translate(0, (1 - k) * -32);
+    g.fillStyle = s.titleBg || 'rgba(12, 12, 22, 0.84)';
+    g.beginPath();
+    if (g.roundRect) g.roundRect(boxX, boxY, boxW, bh, size * 0.35);
+    else g.rect(boxX, boxY, boxW, bh);
+    g.fill();
+    g.lineWidth = Math.max(2, size * 0.08);
+    g.strokeStyle = '#FFE14D';
+    g.stroke();
+    lines.forEach((ln, i) => strokeText(g, ln, W / 2, topY + i * size * 1.2, size, s.titleColor || '#FFE14D'));
     g.restore();
   }
   // text cards: [{text, at, until, y, color, size}]

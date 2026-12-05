@@ -124,9 +124,15 @@ def build(story, out):
                 and lead_of.get(i + 1) == lead_of.get(i)
             )
             dur = (
-                lead + len(a) / SR + (0.0 if joined_next else sc.get("pad", story.get("pad", 0.12)))
+                lead + len(a) / SR + (0.0 if joined_next else min(0.08, sc.get("pad", story.get("pad", 0.06))))
             )  # inside a joined passage the audio is continuous: no pad
         sc["dur"] = round(max(dur, sc.get("dur", 0 if line else 1.5)), 3)
+        if i == 0:
+            raw_hook = str(sc.get("title") or "").strip()
+            if not raw_hook or raw_hook.rstrip(".! ").upper() in ("IN THIS TOWN", "IN THIS WORLD", "WHAT IF"):
+                hook_src = str(story.get("title") or (story.get("publish") or {}).get("title") or "").split("#")[0].strip()
+                if hook_src:
+                    sc["title"] = hook_src[:52].upper()
         for s in sc.get("sfx", []):
             s = {"name": s} if isinstance(s, str) else s
             sfx_clips.append((audio.get_sfx(s), t + resolve_at(s.get("at"), sc), s.get("vol", 1.0)))

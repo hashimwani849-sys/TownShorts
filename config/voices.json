@@ -1,7 +1,7 @@
 {
  "_comment": "Voice aliases. local = reference clip cloned by Chatterbox (default provider), elevenlabs = voice_id, kokoro = offline fallback.",
  "_defaults": {
-  "speed": 1.08,
+  "speed": 1.18,
   "model": "eleven_multilingual_v2",
   "stability": 0.4,
   "style": 0.35

@@ -654,10 +654,10 @@ const SETS = {
     t.position.set(0, 7, -R.d / 2 + 0.5);
     g.add(t);
     desk(g, -12, -10, 0, false);
-    for (let i = -1; i <= 1; i++)
+    for (const i of [-1, 1])
       for (let j = 0; j < 2; j++) {
-        desk(g, i * 10, 2 + j * 9, 0, false);
-        chair(g, i * 10, 4.5 + j * 9, Math.PI, ['#e74c3c', '#3498db', '#2ecc71'][i + 1]);
+        desk(g, i * 11, 2 + j * 9, 0, false);
+        chair(g, i * 11, 4.5 + j * 9, Math.PI, ['#e74c3c', '#3498db', '#2ecc71'][i + 1]);
       }
   },
   skyrealm(g, o, r) {
