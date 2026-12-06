@@ -74,20 +74,25 @@ def list_eligible_stories() -> list[tuple[str, dict]]:
             continue
         items.append((slug, data))
 
-    # Prioritize "In This Town" style stories first (starting with pre-verified bored-emergency)
+    # Prioritize initial verified batch, then user-approved superpower/cosmic stories next
     priority = {
         "bored-emergency": 0,
         "loudest-mayor": 1,
         "paid-compliments": 2,
-        "snow-lies": 3,
-        "cloud-walkers": 4,
+        "power-swap-town": 3,
+        "cosmic-eyes-world": 4,
+        "gravity-upside-down": 5,
+        "time-thief-stars": 6,
+        "snow-lies": 7,
+        "cloud-walkers": 8,
     }
 
     def sort_key(item: tuple[str, dict]):
         slug, data = item
         is_whatif = slug.startswith("whatif-") or data.get("genre") == "what_if"
         has_creature = "kraken" in json.dumps(data.get("cast", "")).lower() or "dragon" in json.dumps(data.get("cast", "")).lower()
-        return (1 if has_creature else 0, 1 if is_whatif else 0, priority.get(slug, 50), slug)
+        prio = priority.get(slug, 50)
+        return (1 if has_creature else 0, 0 if slug in priority else 1, prio, 1 if is_whatif else 0, slug)
 
     items.sort(key=sort_key)
     return items
