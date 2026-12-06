@@ -1,0 +1,53 @@
+{
+ "title": "In This Town, Only One Kid Has Gravity",
+ "genre": "in_this_town",
+ "narrator": "narrator",
+ "dialogue": true,
+ "music": "upbeat",
+ "musicVol": 0.14,
+ "style": {"captionWords": 1, "uppercase": true, "emphColor": "#FFE14D"},
+ "publish": {
+  "title": "Only ONE Kid Has Gravity In This Floating Town #shorts",
+  "description": "In this sky-island town everyone floats in zero gravity except Milo, until a cosmic storm snaps their sky-anchors. Does Milo's 'curse' save the whole town?",
+  "tags": ["in this town", "roblox story", "gravity power", "roblox animation", "cosmic story", "roblox shorts", "storytime"],
+  "caption": "Everyone mocked him for not floating... until the sky broke 🌌⚡ #shorts"
+ },
+ "cast": {
+  "milo": {"hair": "rbx:surfer", "shirt": "rbx:greenjersey", "pants": "rbx:blackjeanssneakers", "skin": "#eab892", "voice": "narrator"},
+  "zoe": {"hair": "rbx:ponytail", "shirt": "#ff8fc7", "pants": "rbx:jeanshortswhiteshoes", "skin": "#ffd6b4", "lashes": true, "voice": "girl"},
+  "max": {"hair": "rbx:376524487", "shirt": "#4f8fe8", "pants": "#222", "skin": "#f5c79a", "scale": 0.85, "voice": "boy"},
+  "jay": {"hair": "rbx:dreads", "shirt": "#fbbf24", "pants": "#1e293b", "skin": "#a06e50", "voice": "boy2"}
+ },
+ "scenes": [
+  {"loc": "sky_island", "sky": "purple_planets", "line": "In this town, nobody touches the ground — except *me*.", "title": "ONLY ONE KID HAS GRAVITY", "cam": "wide group push",
+   "actors": ["zoe -2,0 y3 float/happy", "jay 2,0 y4 levitation_idle/smug", "milo 0,0 y0 idle/sad"], "fx": "sparkles:zoe", "sfx": "sparkle@ground"},
+  {"line": "Everyone else glides through the clouds like *angels*.", "cam": "wide zoe",
+   "actors": ["zoe -4,0 y3.5 to:4,0,3.5 sp7 glide/whee"], "fx": "bubbles:zoe", "sfx": "whoosh@angels"},
+  {"line": "Max hovers beside me even at *breakfast*.", "cam": "medium group",
+   "actors": ["max -1.5,0 y1.5 levitation_idle/laugh", "milo 1.5,0 y0 sit/awkward"], "sfx": "pop@breakfast"},
+  {"line": "Only my sneakers stay bolted to the stone like *lead*.", "cam": "close milo",
+   "actors": ["milo 0,0 stomp/annoyed"], "fx": [{"type": "label", "on": "milo", "text": "GRAVITY: 100%", "color": "#ff4d4d"}], "sfx": "thud@lead"},
+  {"line": "Wait... why did heavy rocks *lean* toward Milo when he got angry?", "cam": "close milo",
+   "actors": ["milo 0,0 f0 think/determined"], "fx": "dust_trail:milo", "sfx": "click@rocks"},
+  {"line": "Jay swooped overhead tossing water *balloons* down at me.", "cam": "low jay",
+   "actors": ["jay 0,0 y5 levitation_idle/laugh", "milo 0,1 y0 duck/annoyed"], "fx": "rain_splash:milo", "sfx": "pop@balloons"},
+  {"line": "Then a cosmic solar *wave* blasted across the floating island!", "loc": "sky_island", "sky": "nebula", "weather": "storm", "cam": "establishing group shake",
+   "actors": ["zoe -2,0 y4 panic/terrified", "jay 2,0 y5 scared/scream_open", "max 0,0 y3 scared/scream", "milo 0,2 y0 /shocked"], "fx": "lightning:jay shockwave:zoe", "sfx": "thunder@wave boom@island", "overlay": "speedlines"},
+  {"line": "Every sky-belt *snapped*! Everyone shot straight toward deep space!", "cam": "wide group pull",
+   "actors": ["zoe -2.5,0 y6 to:-2.5,0,22 sp9 scared/scream_open", "max 0,0 y5 to:0,0,20 sp8 scared/terrified", "jay 2.5,0 y7 to:2.5,0,24 sp10 panic/scream"], "fx": "sparks:max", "sfx": "whoosh@space riser@snapped"},
+  {"line": "Milo! Catch my *hand*!", "speaker": "max", "emotion": "scared", "cam": "close max",
+   "actors": ["max 0,0 y12 reach/terrified"], "sfx": "gasp@hand"},
+  {"line": "I stomped both feet — and didn't rise an *inch*.", "cam": "extreme milo 0 punch",
+   "actors": ["milo 0,0 hero_landing/determined"], "fx": "shockwave_ring:milo glow_orb:milo", "sfx": "vineboom@inch"},
+  {"line": "Wait... my heavy curse wasn't a glitch. It was a *planet* core!", "cam": "low milo 0 push",
+   "actors": ["milo 0,0 y1 superhero_idle/awe"], "fx": "magic_aura:milo portal_swirl:milo beam:milo", "sfx": "boom@core thunder@planet", "overlay": "flash"},
+  {"line": "I aimed both hands up and flipped my *gravity* field!", "cam": "wide milo orbit",
+   "actors": ["milo 0,0 reach/determined", "zoe -2,0 y12 to:-2,0,0 sp14 fall/shocked", "max 0,0 y12 to:0,0,0 sp14 fall/surprised", "jay 2,0 y14 to:2,0,0 sp14 fall/terrified"], "fx": "shockwave_ring:milo magic_burst:milo stars:milo", "sfx": "whoosh@flipped", "overlay": "speedlines"},
+  {"line": "Caught *all* three of them cleanly in mid-air!", "cam": "wide group punch",
+   "actors": ["milo 0,0 hero_landing/confident", "max -1.5,0 y0 kneel/relieved", "zoe 1.5,0 y0 kneel/starstruck", "jay 3,0 y0 sitfloor/stunned"], "fx": "confetti:milo sparkles:max", "sfx": "tada@cleanly"},
+  {"line": "My brother didn't say a word — he just held *on* tight.", "cam": "medium group",
+   "actors": ["milo -0.5,0 f20 hug/happy", "max 0.5,0 f-20 hug_give/tears_joy"], "fx": "hearts:milo", "sfx": "ding@tight"},
+  {"line": "Subscribe if you'd protect your *friends* with gravity powers!", "cam": "wide group push",
+   "actors": ["milo 0,0 rbx_cheer/laugh", "zoe -2,0 cheer/happy", "max 2,0 wave/grin"], "fx": "fireworks:milo stars:milo", "sfx": "tada@powers"}
+ ]
+}

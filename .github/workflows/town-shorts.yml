@@ -13,6 +13,7 @@ on:
         type: choice
         options:
           - test_render
+          - preview_drafts
           - auto
       story:
         description: 'Optional story slug (e.g. bored-emergency, loudest-mayor)'
@@ -101,5 +102,6 @@ jobs:
           path: |
             publish/*/*.mp4
             publish/*/youtube.txt
+            publish/_previews/*.jpg
           if-no-files-found: ignore
           retention-days: 7

@@ -1,0 +1,53 @@
+{
+ "title": "What If You Could Catch Real Falling Stars?",
+ "genre": "what_if",
+ "narrator": "narrator",
+ "dialogue": true,
+ "music": "curious",
+ "musicVol": 0.14,
+ "style": {"captionWords": 1, "uppercase": true, "emphColor": "#FFE14D"},
+ "publish": {
+  "title": "What If You Could Catch REAL Falling Stars? #shorts",
+  "description": "What if every night you could catch glowing stars from space for cosmic powers, until one greedy kid stole too many and broke the sky? Watch Max's sacrifice!",
+  "tags": ["what if", "roblox story", "cosmic powers", "falling stars", "roblox animation", "roblox shorts", "storytime"],
+  "caption": "He stole every star in the sky... until one tiny hero gave his back ✨🌌 #shorts"
+ },
+ "cast": {
+  "milo": {"hair": "rbx:376548738", "shirt": "#3b82f6", "pants": "rbx:blackjeanswhiteshoes", "skin": "#eab892", "voice": "narrator"},
+  "max": {"hair": "rbx:376524487", "shirt": "#facc15", "pants": "#1e293b", "skin": "#f5c79a", "scale": 0.85, "voice": "boy"},
+  "jay": {"hair": "rbx:fade", "shirt": "#111827", "pants": "#374151", "skin": "#a06e50", "hat": "crown", "voice": "boy2"},
+  "zoe": {"hair": "rbx:curls", "shirt": "#ec4899", "pants": "#222", "skin": "#ffd6b4", "lashes": true, "voice": "girl"}
+ },
+ "scenes": [
+  {"loc": "sky", "sky": "nebula", "weather": "starry", "line": "What if you could catch real falling *stars* in your hands?", "title": "WHAT IF YOU COULD HOLD REAL STARS?", "cam": "wide group push",
+   "actors": ["milo -1.5,0 f15 /awe", "max 1.5,0 f-15 reach/starstruck", "zoe 3,0 /awe"], "fx": "stars:milo sparkles:max", "sfx": "sparkle@stars"},
+  {"line": "One tiny star gives you ten minutes of *flight*.", "cam": "close zoe",
+   "actors": ["zoe 0,0 y2.5 levitation_idle/whee"], "fx": "heal_sparkles:zoe", "sfx": "sparkle@flight*0.4"},
+  {"line": "My little brother Max caught just *one* golden star — for his birthday.", "cam": "medium max",
+   "actors": ["max 0,0 hold/happy"], "fx": "glow_orb:max stars:max", "sfx": "ding@star"},
+  {"line": "But Jay wasn't sharing. He hoarded *hundreds* inside a chest!", "cam": "medium jay punch",
+   "actors": ["jay 0,0 f0 laugh/evil"], "props": ["treasure 1.8,-1.5"], "fx": "coins:jay", "sfx": "cash@chest"},
+  {"line": "If I take *every* star, nobody will ever beat me!", "speaker": "jay", "emotion": "angry", "cam": "close jay",
+   "actors": ["jay 0,0 f0 point/evil"], "sfx": "boom@beat"},
+  {"loc": "sky", "sky": "space_black_nebula", "weather": "solar_eclipse", "line": "At midnight... the last star *vanished*.", "cam": "establishing group pull",
+   "actors": ["milo -2,0 /shocked", "zoe 2,0 /scared", "max 0,0 /worried", "jay 4,0 /curious"], "sfx": "thunder@vanished", "overlay": "vignette"},
+  {"line": "Every flying kid dropped straight out of the *clouds*!", "cam": "wide group shake",
+   "actors": ["zoe -2,0 y4 to:-2,0,0 sp10 fall/scream_open", "jay 2,0 crouch_sneak/terrified"], "fx": "ice_shatter:zoe explosion:jay", "sfx": "boom@clouds fail@dropped", "overlay": "speedlines"},
+  {"line": "Jay's greedy chest cracked and turned pitch *cold*!", "cam": "close jay",
+   "actors": ["jay 0,0 kneel/terrified"], "props": ["treasure 1.5,-1"], "fx": "smoke_plume:jay", "sfx": "glitch@cold"},
+  {"line": "Wait, Jay... you still need *one* pure wish to restart the sky!", "cam": "medium milo",
+   "actors": ["milo -1.5,0 f20 point/worried", "max 1.5,0 f-20 hold/determined"], "sfx": "heartbeat@wish"},
+  {"line": "Jay couldn't let go. So little Max stepped forward *instead*.", "cam": "close max push",
+   "actors": ["max 0,0 walk/determined"], "fx": "glow_orb:max", "sfx": "riser@0.2"},
+  {"line": "No, Max — that's your *birthday* star!", "speaker": "milo", "emotion": "scared", "cam": "close milo",
+   "actors": ["milo 0,0 reach/scared"], "sfx": "gasp@star"},
+  {"line": "He tossed his only golden star straight into the dark *void*!", "cam": "wide max orbit",
+   "actors": ["max 0,0 throw/determined"], "fx": "beam:max magic_burst:max stars:max", "sfx": "whoosh@tossed", "overlay": "flash"},
+  {"loc": "sky", "sky": "nebula", "weather": "aurora", "line": "A cosmic *aurora* exploded across the entire galaxy!", "cam": "establishing group pull",
+   "actors": ["max 0,0 y2.5 superhero_idle/starstruck", "milo -2.5,0 /awe", "zoe 2.5,0 /tears_joy", "jay 4,0 kneel/stunned"], "fx": "fireworks:max shockwave_ring:max sparkles:max", "sfx": "tada@galaxy", "overlay": "white"},
+  {"line": "Millions of stars rained back down — and crowned Max the *Star* Guardian.", "cam": "low max punch",
+   "actors": ["max 0,0 y2 hero_landing/proud"], "fx": "stars:max magic_aura:max", "sfx": "sparkle@guardian"},
+  {"line": "Subscribe if *little* brothers are the real superheroes!", "cam": "wide group push",
+   "actors": ["milo -1,0 f15 hug/tears_joy", "max 0.5,0 f-15 hug_give/laugh", "zoe 2.5,0 cheer/happy"], "fx": "confetti:max hearts:milo", "sfx": "tada@superheroes"}
+ ]
+}

@@ -93,36 +93,37 @@ def list_eligible_stories() -> list[tuple[str, dict]]:
     return items
 
 
-def pick_story(state: dict, explicit_slug: str = "") -> tuple[str, dict]:
+def pick_story(state: dict, explicit_slug: str = "") -> tuple[str, dict, str]:
+    if explicit_slug:
+        for cand in (ROOT / explicit_slug, ROOT / "stories" / "_drafts" / explicit_slug / "story.json", ROOT / "stories" / explicit_slug / "story.json"):
+            if cand.is_file():
+                data = json.loads(cand.read_text(encoding="utf-8"))
+                return cand.parent.name, data, str(cand)
+        raise RuntimeError(f"Requested story '{explicit_slug}' not found")
+
     stories = list_eligible_stories()
     if not stories:
         raise RuntimeError("No eligible Three.js stories found in stories/")
 
-    if explicit_slug:
-        for slug, data in stories:
-            if slug == explicit_slug:
-                return slug, data
-        raise RuntimeError(f"Requested story '{explicit_slug}' not found or incompatible")
-
     seen = set(state.get("seen", []))
     for slug, data in stories:
         if slug not in seen:
-            return slug, data
+            return slug, data, slug
 
     # All seen -> recycle oldest from beginning
     state["seen"] = []
     save_state(state)
-    return stories[0]
+    return stories[0][0], stories[0][1], stories[0][0]
 
 
-def render_story(slug: str, workers: int = 4, blur: int = 1, scale: float = 1.0) -> Path:
+def render_story(story_arg: str, slug: str, workers: int = 4, blur: int = 1, scale: float = 0.67, preview: bool = False) -> Path:
     env = os.environ.copy()
     env["RS_CPU"] = "1"
     env["TTS_PROVIDER"] = "kokoro"
     cmd = [
         sys.executable,
         str(ROOT / "pipeline" / "produce.py"),
-        slug,
+        story_arg,
         "--workers",
         str(workers),
         "--blur",
@@ -131,9 +132,20 @@ def render_story(slug: str, workers: int = 4, blur: int = 1, scale: float = 1.0)
         str(scale),
         "--force",
     ]
+    if preview:
+        cmd.append("--preview")
     print(f"[RENDER] Running: {' '.join(cmd)}", flush=True)
     t0 = time.time()
     subprocess.run(cmd, env=env, cwd=str(ROOT), check=True)
+    if preview:
+        prev = ROOT / "cache" / "out" / slug / "preview.jpg"
+        if not prev.is_file():
+            raise RuntimeError(f"Preview image missing: {prev}")
+        dst_dir = PUBLISH_DIR / "_previews"
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        dst = dst_dir / f"{slug}.jpg"
+        shutil.copy2(prev, dst)
+        return dst
     mp4 = PUBLISH_DIR / slug / f"{slug}.mp4"
     if not mp4.exists() or mp4.stat().st_size < 10_000:
         raise RuntimeError(f"Rendered MP4 missing or too small: {mp4}")
@@ -309,11 +321,25 @@ def main() -> None:
             print("[SKIP] TOWN_YT_ACCOUNTS_JSON secret not configured yet. Connect 2nd YouTube account first.", flush=True)
             return
 
+    if args.mode == "preview_drafts":
+        drafts = sorted(glob.glob(str(ROOT / "stories" / "_drafts" / "*" / "story.json")))
+        for p in drafts:
+            dpath = Path(p)
+            dslug = dpath.parent.name
+            print(f"[PREVIEW] Rendering storyboard for {dslug}...", flush=True)
+            render_story(str(dpath), dslug, workers=args.workers, blur=args.blur, scale=args.scale, preview=True)
+        hero = args.story or "power-swap-town"
+        hslug, _, harg = pick_story(state, hero)
+        mp4 = render_story(harg, hslug, workers=args.workers, blur=args.blur, scale=args.scale, preview=False)
+        print(f"[PREVIEW-DONE] Draft previews ready + full sample video: {mp4} (NO YouTube upload)", flush=True)
+        cleanup_render_cache()
+        return
+
     target_slug = args.story or ("bored-emergency" if args.mode == "test_render" and not args.story else "")
-    slug, story = pick_story(state, target_slug)
+    slug, story, story_arg = pick_story(state, target_slug)
     print(f"[PICK] mode={args.mode} slug={slug} title={story.get('title', '')!r}", flush=True)
 
-    mp4 = render_story(slug, workers=args.workers, blur=args.blur, scale=args.scale)
+    mp4 = render_story(story_arg, slug, workers=args.workers, blur=args.blur, scale=args.scale)
     meta = format_youtube_meta(slug, story)
     print(f"[META] title={meta['title']!r}", flush=True)
 
