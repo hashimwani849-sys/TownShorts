@@ -189,7 +189,7 @@ export async function init(timeline) {
       });
     }; // pollen / stars carry no depth
   }
-  state.bloom = new UnrealBloomPass(new THREE.Vector2(W, H), TL.style?.bloom ?? 0.36, 0.52, 0.78);
+  state.bloom = new UnrealBloomPass(new THREE.Vector2(W, H), TL.style?.bloom ?? 0.28, 0.45, 0.9);
   state.composer.addPass(state.bloom);
   state.composer.addPass(new OutputPass());
   const sat = new ShaderPass(HueSaturationShader);

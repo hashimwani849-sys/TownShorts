@@ -399,7 +399,7 @@ export function render3D(t) {
     state.bloom.strength =
       s.set === 'map' || s.set === 'kit'
         ? (s.bloom ?? 0.12)
-        : (s.bloom ?? (s.time === 'night' || s.time === 'spooky' ? 0.6 : (state.TL.style?.bloom ?? 0.35)));
+        : (s.bloom ?? (s.time === 'night' || s.time === 'spooky' ? 0.45 : (state.TL.style?.bloom ?? 0.28)));
   {
     const PP = s._props.find((P) => P.portal && P.o.visible);
     if (PP) drawPortal(PP);

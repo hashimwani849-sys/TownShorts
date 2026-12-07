@@ -99,6 +99,22 @@ function surf(kind) {
     g.strokeStyle = 'rgba(255,255,255,.5)';
     g.lineWidth = 2;
     g.strokeRect(5, 5, N - 10, N - 10);
+    // Subtle classic Roblox studs inside tiles
+    for (let gy = 0; gy < 4; gy++)
+      for (let gx = 0; gx < 4; gx++) {
+        const cx = (gx + 0.5) * (N / 4),
+          cy = (gy + 0.5) * (N / 4),
+          rad = N / 15;
+        g.strokeStyle = 'rgba(0,0,0,.1)';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(cx + 1, cy + 1, rad, 0, Math.PI * 2);
+        g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,.35)';
+        g.beginPath();
+        g.arc(cx, cy, rad, Math.PI * 0.9, Math.PI * 1.9);
+        g.stroke();
+      }
   } else if (kind === 'asphalt') {
     noise(16000, 0.2, 1.5);
   } else if (kind === 'siding') {
@@ -533,7 +549,7 @@ const SETS = {
   },
   city(g, o, r) {
     g.add(ground(400, 400, '#9aa0aa'));
-    g.add(ground(400, 10, '#d5d8de', 0, -1, 0.02));
+    g.add(ground(400, 10, '#b6bcc7', 0, -1, 0.02));
     g.add(ground(400, 16, '#3e424b', 0, 12, 0.01));
     for (let x = -190; x < 190; x += 8) g.add(box(4, 0.03, 0.4, '#ffd54a', x, 0.01, 12));
     const cols = ['#7fb3e0', '#e9e4da', '#c7d6e6', '#f2c38b', '#a6b4c8', '#e8a5a5', '#b9e0d0'];
@@ -563,7 +579,10 @@ const SETS = {
   },
   park(g, o, r) {
     g.add(ground(400, 400, '#78c25a'));
-    const path = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.05, 48), mat('#e6d3a3'));
+    const path = new THREE.Mesh(
+      new THREE.CylinderGeometry(1, 1, 0.05, 48),
+      tmat('tiles', '#d4be8a', 60, 16),
+    );
     path.scale.set(30, 1, 8);
     path.position.y = 0.02;
     path.receiveShadow = true;
