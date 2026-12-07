@@ -79,7 +79,10 @@ export function render3D(t) {
       placeKit(s._kit, s);
       state.occluders.delete(s._set);
     }
-    for (const id in state.chars) state.chars[id].root.visible = false;
+    for (const id in state.chars) {
+      state.chars[id].root.visible = false;
+      if (state.chars[id]._cshadow) state.chars[id]._cshadow.visible = false;
+    }
     if (state.curScene) {
       state.curScene._props.forEach((p) => (p.o.visible = false));
       state.curScene._fx.forEach((f) => (f.fx.obj.visible = false));
@@ -99,7 +102,7 @@ export function render3D(t) {
     state.amb.intensity = isInt ? 0.55 : 0.25;
     const dark = s.time === 'night' || s.time === 'spooky';
     RIM.k.value =
-      (state.TL.style?.rim ?? 1) * (isInt ? 0.35 : dark ? 0.5 : s.time === 'sunset' || s.time === 'dusk' ? 0.75 : 0.55);
+      (state.TL.style?.rim ?? 1) * (isInt ? 0.45 : dark ? 0.65 : s.time === 'sunset' || s.time === 'dusk' ? 0.9 : 0.72);
     RIM.color.value.set(s.time === 'sunset' ? '#ffc79a' : dark ? '#a9c0ff' : '#e6f0ff');
     const sA = skyName(s),
       sB = (sA && s.skyTo?.sky) || null;
@@ -198,6 +201,37 @@ export function render3D(t) {
     ch.root.visible = true;
     ch.root.position.copy(st.pos);
     linkRoot(ch, st);
+    // Soft Blender-style contact shadow disc grounded at y=0.03 beneath each character
+    if (!ch._cshadow) {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 128;
+      const cg = cv.getContext('2d');
+      const gr = cg.createRadialGradient(64, 64, 4, 64, 64, 62);
+      gr.addColorStop(0, 'rgba(10,14,26,0.52)');
+      gr.addColorStop(0.55, 'rgba(10,14,26,0.22)');
+      gr.addColorStop(1, 'rgba(10,14,26,0)');
+      cg.fillStyle = gr;
+      cg.fillRect(0, 0, 128, 128);
+      const tex = new THREE.CanvasTexture(cv);
+      const dm = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 3.2),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }),
+      );
+      dm.rotation.x = -Math.PI / 2;
+      dm.userData.noAO = true;
+      dm.renderOrder = -1;
+      state.scene.add(dm);
+      ch._cshadow = dm;
+    }
+    {
+      const air = Math.max(0, st.pos.y + (st.p?.y || 0));
+      const sc = ch.spec.scale || 1;
+      const fade = Math.max(0, 1 - air / 12);
+      ch._cshadow.visible = fade > 0.05;
+      ch._cshadow.position.set(st.pos.x, 0.03, st.pos.z);
+      ch._cshadow.scale.setScalar(sc * (1 + air * 0.04));
+      ch._cshadow.material.opacity = fade;
+    }
     if (ch.creature) {
       ch.update({ anim: baseAnim(st.anim), d: st.d, f: st.f, tl: st.tl }, t, A.ph);
       return;
@@ -343,6 +377,10 @@ export function render3D(t) {
   focus.addScaledVector(LX, Math.round(fx / tx) * tx - fx).addScaledVector(LY, Math.round(fy / tx) * tx - fy);
   state.sun.position.copy(focus).add(SUN_OFF);
   state.sun.target.position.copy(focus);
+  if (state.fill) {
+    state.fill.position.set(focus.x - SUN_OFF.x * 0.65, 22, focus.z - SUN_OFF.z * 0.65);
+    state.fill.target.position.copy(focus);
+  }
   updateLiving(s, t, focus);
   if (s._set.userData.ticks) for (const f of s._set.userData.ticks) f(t); // animated parts of a set (water, waterfall, flames): a world pushes functions of time into group.userData.ticks
   const wf = updateWeather(s, lt, t, focus, s._wxInt, idx);

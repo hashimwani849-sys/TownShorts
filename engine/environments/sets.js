@@ -205,19 +205,47 @@ export function tree(x, z, s = 1, r = Math.random) {
   g.position.set(x, 0, z);
   g.scale.setScalar(s);
   g.userData.sway = (Math.abs(x * 1.3 + z * 0.7) % 6.28) + 0.01; // world.js rocks it in the wind
-  g.add(box(0.9, 4, 0.9, '#7a4a2a', 0, 0, 0));
-  const leaf = mat(['#4caf50', '#66bb6a', '#43a047', '#7cb342'][Math.floor(r() * 4)]);
-  [
-    [0, 4.6, 0, 2.6],
-    [-1.4, 4, 0.3, 1.8],
-    [1.3, 4.2, -0.2, 1.9],
-    [0, 6.2, 0, 1.9],
-  ].forEach(([a, b, c, rad]) => {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(rad, 1), leaf);
+  const bark = mat('#6e4427', { roughness: 0.9 });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.54, 4.4, 8), bark);
+  trunk.position.y = 2.2;
+  trunk.castShadow = trunk.receiveShadow = true;
+  g.add(trunk);
+  for (const [bx, bz, rz, rx] of [[-0.55, 0.2, 0.55, 0.2], [0.55, -0.2, -0.5, -0.25]]) {
+    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 2.1, 6), bark);
+    br.position.set(bx, 3.8, bz);
+    br.rotation.set(rx, 0, rz);
+    br.castShadow = true;
+    g.add(br);
+  }
+  const soil = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 0.16, 10), mat('#5b4632', { roughness: 0.95 }));
+  soil.position.y = 0.08;
+  soil.receiveShadow = true;
+  g.add(soil);
+  const pal = [
+    ['#3ea348', '#4fb857', '#67cc6c'],
+    ['#48ab4e', '#5ec260', '#7ad976'],
+    ['#36964e', '#48ad5f', '#64c778'],
+    ['#5aa83f', '#6ebf4e', '#86d464'],
+  ][Math.floor(r() * 4)];
+  const leaves = [
+    [0, 5.1, 0, 2.35, 0],
+    [-1.4, 4.4, 0.45, 1.75, 0],
+    [1.45, 4.5, -0.35, 1.8, 1],
+    [0.2, 4.3, 1.3, 1.65, 1],
+    [-0.25, 4.4, -1.25, 1.65, 0],
+    [0.15, 6.7, 0.1, 1.8, 2],
+    [-0.9, 5.9, -0.4, 1.35, 2],
+  ];
+  for (const [a, b, c, rad, shadeIdx] of leaves) {
+    const m = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(rad, 1),
+      mat(pal[shadeIdx], { roughness: 0.72 }),
+    );
     m.position.set(a, b, c);
+    m.scale.set(1.06, 0.88, 1.06);
     m.castShadow = m.receiveShadow = true;
     g.add(m);
-  });
+  }
   return g;
 }
 export function lamp(x, z, night) {
@@ -315,19 +343,58 @@ export function house(x, z, rot, r, night) {
   }
   return g;
 }
-export function building(x, z, w, h, d, col, night, label) {
+const SHOP_NAMES = ['BLOXY CAFE', 'POWER LAB', 'STAR MART', 'HERO GYM', 'ARCADE'];
+const AWNING_COLS = ['#e53935', '#2563eb', '#16a34a', '#9333ea', '#f59e0b'];
+export function building(x, z, w, h, d, col, night, label, seedIdx = 0) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
+  // Main structural tower with stone base plinth and white corner pilasters
   g.add(box(w, h, d, tmat(col === '#d9604c' ? 'brick' : 'plaster', col, w, h), 0, 0, 0));
+  g.add(box(w + 0.5, 1.3, d + 0.5, '#6b7280', 0, 0, 0));
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) g.add(box(0.7, h, 0.7, '#eef2f6', (sx * w) / 2, 0, (sz * d) / 2));
+  // Stepped rooftop parapet, cornice trim, and HVAC roof unit
+  g.add(box(w + 1.0, 0.75, d + 1.0, '#f8fafc', 0, h - 0.3, 0));
+  g.add(box(w + 0.4, 1.1, d + 0.4, shade(col, 0.8), 0, h + 0.4, 0));
+  g.add(box(w * 0.28, 1.5, d * 0.28, '#94a3b8', -w * 0.2, h + 1.5, -d * 0.1));
+  if (h > 32) {
+    g.add(box(0.35, 5.5, 0.35, '#cbd5e1', w * 0.2, h + 1.5, 0));
+    g.add(
+      box(0.65, 0.65, 0.65, mat('#ff4d4d', { emissive: '#ff2b2b', emissiveIntensity: 2.2 }), w * 0.2, h + 7.0, 0),
+    );
+  }
   const win = night
-    ? mat('#ffd36b', { emissive: '#ffb84a', emissiveIntensity: 1.2 })
-    : mat('#7fc8ff', { roughness: 0.1, metalness: 0.3 });
-  for (let yy = 3; yy < h - 2; yy += 3.2)
-    for (let xx = -w / 2 + 1.6; xx < w / 2 - 1; xx += 2.6) g.add(box(1.7, 2.2, 0.2, win, xx, yy, d / 2));
-  if (label) {
-    const s = sign(label, w * 0.8, (w * 0.8) / 6, { bg: '#ffffff', fg: '#222' });
-    s.position.set(0, Math.min(h - 1.5, 7), d / 2 + 0.25);
-    g.add(s);
+    ? mat('#ffd36b', { emissive: '#ffb84a', emissiveIntensity: 1.5, roughness: 0.12, metalness: 0.25 })
+    : mat('#4ea6e8', { roughness: 0.08, metalness: 0.6, envMapIntensity: 1.2, emissive: '#7ac7ff', emissiveIntensity: 0.16 });
+  // Ground-floor Brookhaven storefront + awning + glowing neon sign
+  const sfMat = mat('#1e293b', { roughness: 0.45 });
+  g.add(box(w - 1.6, 5.2, 0.4, sfMat, 0, 1.1, d / 2 + 0.05));
+  g.add(box(w - 2.6, 4.0, 0.5, win, 0, 1.5, d / 2 + 0.08));
+  g.add(box(2.6, 4.3, 0.55, '#334155', 0, 1.2, d / 2 + 0.12));
+  g.add(box(2.1, 3.8, 0.6, win, 0, 1.35, d / 2 + 0.14));
+  g.add(box(0.14, 3.8, 0.66, '#f8fafc', 0, 1.35, d / 2 + 0.16));
+  const awCol = AWNING_COLS[Math.abs(Math.round(x + seedIdx)) % AWNING_COLS.length];
+  const nStripes = Math.max(4, Math.floor((w - 1.6) / 1.4));
+  const sw = (w - 1.6) / nStripes;
+  for (let i = 0; i < nStripes; i++) {
+    const seg = box(sw, 0.22, 2.2, i % 2 ? '#ffffff' : awCol, -(w - 1.6) / 2 + sw * (i + 0.5), 6.2, d / 2 + 1.0);
+    seg.rotation.x = 0.32;
+    g.add(seg);
+  }
+  const shopText = label || SHOP_NAMES[Math.abs(Math.round(x * 0.3 + h)) % SHOP_NAMES.length];
+  const sfSign = sign(shopText, Math.min(w - 2.2, 11), 1.65, { bg: '#0f172a', fg: '#ffe14d', glow: true });
+  sfSign.position.set(0, 7.55, d / 2 + 0.32);
+  g.add(sfSign);
+  // Upper-floor 3D recessed window bays with stone sills & mullions + floor bands
+  for (let yy = 10.2; yy < h - 2.2; yy += 4.6) {
+    g.add(box(w + 0.35, 0.28, d + 0.35, '#e2e8f0', 0, yy - 0.65, 0));
+    for (let xx = -w / 2 + 2.1; xx < w / 2 - 1.5; xx += 3.1) {
+      g.add(box(2.2, 2.9, 0.28, '#f1f5f9', xx, yy, d / 2 + 0.02));
+      g.add(box(1.75, 2.45, 0.34, win, xx, yy + 0.22, d / 2 + 0.05));
+      g.add(box(0.12, 2.45, 0.38, '#ffffff', xx, yy + 0.22, d / 2 + 0.07));
+      g.add(box(1.75, 0.12, 0.38, '#ffffff', xx, yy + 1.38, d / 2 + 0.07));
+      g.add(box(2.5, 0.24, 0.55, '#cbd5e1', xx, yy - 0.1, d / 2 + 0.18));
+    }
   }
   return g;
 }
@@ -335,20 +402,42 @@ export function car(x, z, rot, col) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
   g.rotation.y = rot;
-  g.add(box(9, 2, 4, col, 0, 0.7, 0, 0.4));
-  g.add(box(5, 1.8, 3.6, col, -0.4, 2.5, 0, 0.4));
-  g.add(box(4.6, 1.4, 3.7, mat('#20304a', { roughness: 0.1 }), -0.4, 2.7, 0));
+  const body = mat(col, { roughness: 0.24, metalness: 0.25, clearcoat: 0.75, clearcoatRoughness: 0.18 });
+  const glass = mat('#17253b', { roughness: 0.06, metalness: 0.7, envMapIntensity: 1.3 });
+  // Lower body + rocker trim + bumpers
+  g.add(box(9.2, 1.65, 4.1, body, 0, 0.75, 0, 0.4));
+  g.add(box(9.4, 0.35, 4.2, '#1e293b', 0, 0.65, 0, 0.1));
+  g.add(box(0.25, 0.85, 3.6, '#e2e8f0', 4.55, 1.0, 0, 0.08)); // grille
+  // Cabin with sloped glass windshields & side mirrors
+  g.add(box(4.7, 1.5, 3.55, body, -0.45, 2.3, 0, 0.42));
+  g.add(box(4.85, 1.12, 3.3, glass, -0.45, 2.45, 0, 0.2));
+  g.add(box(4.2, 1.12, 3.62, glass, -0.45, 2.45, 0, 0.12));
+  for (const sz of [-1, 1]) g.add(box(0.35, 0.28, 0.55, body, 1.2, 2.25, sz * 2.05, 0.08));
+  // Glowing LED headlights (+X) & brake taillights (-X)
+  const head = mat('#fffbe0', { emissive: '#fff4b8', emissiveIntensity: 2.2 });
+  const tail = mat('#ff3b3b', { emissive: '#ff1e1e', emissiveIntensity: 2.0 });
+  for (const sz of [-1.4, 1.4]) {
+    g.add(box(0.22, 0.42, 0.75, head, 4.55, 1.45, sz));
+    g.add(box(0.22, 0.38, 0.82, tail, -4.58, 1.48, sz));
+  }
+  // Dual-tone wheels (tire + metallic hubcap)
+  const tireMat = mat('#141418', { roughness: 0.85 });
+  const rimMat = mat('#cbd5e1', { metalness: 0.85, roughness: 0.2 });
   [
-    [-2.8, 1.9],
-    [2.8, 1.9],
-    [-2.8, -1.9],
-    [2.8, -1.9],
+    [-2.75, 1.95],
+    [2.75, 1.95],
+    [-2.75, -1.95],
+    [2.75, -1.95],
   ].forEach(([a, b]) => {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.6, 16), mat('#1c1c1c'));
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.62, 18), tireMat);
     w.rotation.x = Math.PI / 2;
-    w.position.set(a, 0.9, b);
+    w.position.set(a, 0.92, b);
     w.castShadow = true;
     g.add(w);
+    const rMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.66, 12), rimMat);
+    rMesh.rotation.x = Math.PI / 2;
+    rMesh.position.set(a, 0.92, b);
+    g.add(rMesh);
   });
   return g;
 }
@@ -551,11 +640,16 @@ const SETS = {
     g.add(ground(400, 400, '#9aa0aa'));
     g.add(ground(400, 10, '#b6bcc7', 0, -1, 0.02));
     g.add(ground(400, 16, '#3e424b', 0, 12, 0.01));
+    // Raised granite street curbs + crosswalk stripes
+    g.add(box(400, 0.3, 0.55, '#64748b', 0, 0, 4.1));
+    g.add(box(400, 0.3, 0.55, '#64748b', 0, 0, 20.1));
     for (let x = -190; x < 190; x += 8) g.add(box(4, 0.03, 0.4, '#ffd54a', x, 0.01, 12));
+    for (const cx of [-26, 26])
+      for (let z = 5.6; z <= 18.4; z += 2.2) g.add(box(3.8, 0.03, 1.0, '#f8fafc', cx, 0.015, z));
     const cols = ['#7fb3e0', '#e9e4da', '#c7d6e6', '#f2c38b', '#a6b4c8', '#e8a5a5', '#b9e0d0'];
     for (let i = -6; i <= 6; i++) {
-      const w = 14 + r() * 6,
-        h = 18 + r() * 40;
+      const w = 15 + r() * 5,
+        h = 20 + r() * 38;
       g.add(
         building(
           i * 22,
@@ -566,31 +660,68 @@ const SETS = {
           cols[Math.floor(r() * cols.length)],
           o.night,
           i === 0 ? o.label : null,
+          i,
         ),
       );
-      g.add(building(i * 22 + 11, 38, w, h * 0.8, 12, cols[Math.floor(r() * cols.length)], o.night));
+      g.add(building(i * 22 + 11, 38, w, h * 0.85, 12, cols[Math.floor(r() * cols.length)], o.night, null, i + 7));
     }
     for (let i = -6; i <= 6; i++) {
       g.add(lamp(i * 22 + 8, 3.4, o.night));
-      if (i % 2) g.add(tree(i * 22 - 4, 2.5, 0.6, r));
+      if (i % 2) {
+        g.add(box(3.2, 0.65, 3.2, '#78716c', i * 22 - 4, 0, 2.2));
+        g.add(tree(i * 22 - 4, 2.2, 0.62, r));
+      }
+      if (i === -1 || i === 1) {
+        // Traffic light + fire hydrant
+        const gx = i * 22;
+        g.add(box(0.35, 7.5, 0.35, '#1e293b', gx, 0, 3.5));
+        g.add(box(3.2, 0.3, 0.3, '#1e293b', gx + 1.5, 7.2, 3.5));
+        g.add(box(0.65, 1.7, 0.55, '#0f172a', gx + 2.8, 5.7, 3.5));
+        g.add(box(0.35, 0.35, 0.62, mat('#22c55e', { emissive: '#22c55e', emissiveIntensity: 2 }), gx + 2.8, 6.0, 3.5));
+        g.add(box(0.35, 0.35, 0.62, mat('#ef4444', { emissive: '#ef4444', emissiveIntensity: 1.5 }), gx + 2.8, 6.9, 3.5));
+        g.add(box(0.6, 1.3, 0.6, '#dc2626', gx - 6, 0, 3.2, 0.15));
+      }
     }
-    g.add(car(-10, 15, 0, PAL.car[Math.floor(r() * 6)]));
-    g.add(car(18, 9, Math.PI, PAL.car[Math.floor(r() * 6)]));
+    g.add(car(-10, 15.2, 0, PAL.car[Math.floor(r() * 6)]));
+    g.add(car(18, 8.8, Math.PI, PAL.car[Math.floor(r() * 6)]));
   },
   park(g, o, r) {
     g.add(ground(400, 400, '#78c25a'));
     const path = new THREE.Mesh(
-      new THREE.CylinderGeometry(1, 1, 0.05, 48),
+      new THREE.CylinderGeometry(1, 1, 0.06, 48),
       tmat('tiles', '#d4be8a', 60, 16),
     );
-    path.scale.set(30, 1, 8);
-    path.position.y = 0.02;
+    path.scale.set(30, 1, 8.5);
+    path.position.y = 0.025;
     path.receiveShadow = true;
     g.add(path);
-    for (let i = 0; i < 26; i++) {
+    // Stone border ring edging the central plaza
+    const curb = new THREE.Mesh(new THREE.RingGeometry(8.5, 9.2, 48), mat('#94a3b8'));
+    curb.rotation.x = -Math.PI / 2;
+    curb.scale.set(3.4, 1, 1);
+    curb.position.y = 0.04;
+    curb.receiveShadow = true;
+    g.add(curb);
+    // Stepped Brookhaven stone fountain at back-right + wooden pergola back-left
+    {
+      const f = new THREE.Group();
+      f.position.set(14, 0, -18);
+      f.add(new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.6, 0.9, 24), mat('#cbd5e1')));
+      f.children[0].position.y = 0.45;
+      const w1 = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 0.25, 24), mat('#38bdf8', { roughness: 0.08, metalness: 0.35, emissive: '#38bdf8', emissiveIntensity: 0.25 }));
+      w1.position.y = 0.85;
+      f.add(w1);
+      f.add(box(1.4, 2.8, 1.4, '#e2e8f0', 0, 0.8, 0, 0.2));
+      const topBowl = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 1.1, 0.7, 18), mat('#f1f5f9'));
+      topBowl.position.y = 3.5;
+      f.add(topBowl);
+      f.castShadow = f.receiveShadow = true;
+      g.add(f);
+    }
+    for (let i = 0; i < 28; i++) {
       const a = r() * Math.PI * 2,
         d = 22 + r() * 60;
-      g.add(tree(Math.cos(a) * d, Math.sin(a) * d - 10, 0.8 + r() * 0.6, r));
+      g.add(tree(Math.cos(a) * d, Math.sin(a) * d - 10, 0.85 + r() * 0.65, r));
     }
     const pond = new THREE.Mesh(
       new THREE.CylinderGeometry(1, 1, 0.1, 40),

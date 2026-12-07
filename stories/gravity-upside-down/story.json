@@ -13,10 +13,10 @@
   "caption": "Everyone mocked him for not floating... until the sky broke 🌌⚡ #shorts"
  },
  "cast": {
-  "milo": {"hair": "rbx:surfer", "shirt": "rbx:greenjersey", "pants": "rbx:blackjeanssneakers", "skin": "#eab892", "voice": "narrator"},
-  "zoe": {"hair": "rbx:ponytail", "shirt": "#ff8fc7", "pants": "rbx:jeanshortswhiteshoes", "skin": "#ffd6b4", "lashes": true, "voice": "girl"},
-  "max": {"hair": "rbx:376524487", "shirt": "#4f8fe8", "pants": "#222", "skin": "#f5c79a", "scale": 0.85, "voice": "boy"},
-  "jay": {"hair": "rbx:dreads", "shirt": "#fbbf24", "pants": "#1e293b", "skin": "#a06e50", "voice": "boy2"}
+  "milo": {"hair": "rbx:surfer", "shirt": "rbx:greenjersey", "pants": "rbx:blackjeanssneakers", "skin": "#eab892", "wear": ["adventure_pack"], "voice": "narrator"},
+  "zoe": {"hair": "rbx:ponytail", "shirt": "rbx:pastelstarburst", "pants": "rbx:jeanshortswhiteshoes", "skin": "#ffd6b4", "lashes": true, "voice": "girl"},
+  "max": {"hair": "rbx:376524487", "shirt": "rbx:blueplaid", "pants": "rbx:rippedskater", "skin": "#f5c79a", "scale": 0.85, "voice": "boy"},
+  "jay": {"hair": "rbx:dreads", "shirt": "rbx:motorcycle", "pants": "rbx:blackjeanswhiteshoes", "skin": "#a06e50", "voice": "boy2"}
  },
  "scenes": [
   {"loc": "sky_island", "sky": "purple_planets", "line": "In this town, nobody touches the ground — except *me*.", "title": "ONLY ONE KID HAS GRAVITY", "cam": "wide group push",

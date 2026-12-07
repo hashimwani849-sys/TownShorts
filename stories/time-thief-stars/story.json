@@ -13,10 +13,10 @@
   "caption": "He stole every star in the sky... until one tiny hero gave his back ✨🌌 #shorts"
  },
  "cast": {
-  "milo": {"hair": "rbx:376548738", "shirt": "#3b82f6", "pants": "rbx:blackjeanswhiteshoes", "skin": "#eab892", "voice": "narrator"},
-  "max": {"hair": "rbx:376524487", "shirt": "#facc15", "pants": "#1e293b", "skin": "#f5c79a", "scale": 0.85, "voice": "boy"},
-  "jay": {"hair": "rbx:fade", "shirt": "#111827", "pants": "#374151", "skin": "#a06e50", "hat": "crown", "voice": "boy2"},
-  "zoe": {"hair": "rbx:curls", "shirt": "#ec4899", "pants": "#222", "skin": "#ffd6b4", "lashes": true, "voice": "girl"}
+  "milo": {"hair": "rbx:376548738", "shirt": "rbx:denimhoodie", "pants": "rbx:blackjeanswhiteshoes", "skin": "#eab892", "voice": "narrator"},
+  "max": {"hair": "rbx:376524487", "shirt": "rbx:guitartee", "pants": "rbx:jeanshortswhiteshoes", "skin": "#f5c79a", "scale": 0.85, "voice": "boy"},
+  "jay": {"hair": "rbx:fade", "shirt": "rbx:motorcycle", "pants": "rbx:rippedskater", "skin": "#a06e50", "hat": "crown", "voice": "boy2"},
+  "zoe": {"hair": "rbx:curls", "shirt": "rbx:pastelstarburst", "pants": "rbx:beautifuljeans", "skin": "#ffd6b4", "lashes": true, "voice": "girl"}
  },
  "scenes": [
   {"loc": "sky", "sky": "nebula", "weather": "starry", "line": "What if you could catch real falling *stars* in your hands?", "title": "WHAT IF YOU COULD HOLD REAL STARS?", "cam": "wide group push",

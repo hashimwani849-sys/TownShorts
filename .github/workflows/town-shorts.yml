@@ -47,15 +47,17 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Restore Kokoro models, TTS cache, and state
+      - name: Restore Kokoro models, 3D GLB props, TTS cache, and state
         uses: actions/cache@v4
         with:
           path: |
             tools/audio/tts/models
+            assets/models
             cache/tts
             runner_data
-          key: town-cache-v1-${{ github.run_id }}
+          key: town-cache-v2-${{ github.run_id }}
           restore-keys: |
+            town-cache-v2-
             town-cache-v1-
 
       - name: Install dependencies and verify Chrome + FFmpeg
@@ -68,6 +70,9 @@ jobs:
           fi
           if [ ! -f tools/audio/tts/models/voices-v1.0.bin ]; then
             curl -L --fail -o tools/audio/tts/models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          fi
+          if [ ! -f assets/models/manifest.json ]; then
+            python tools/assets/download_catalog_models.py || true
           fi
           if ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg

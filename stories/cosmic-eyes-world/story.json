@@ -13,10 +13,10 @@
   "caption": "Never make the kid with pitch-black eyes take off his glasses 🌌👁️ #shorts"
  },
  "cast": {
-  "milo": {"hair": "rbx:middlepart", "shirt": "#1c1f2e", "pants": "rbx:blackjeans", "skin": "#eab892", "glasses": "shades", "voice": "narrator"},
-  "zoe": {"hair": "rbx:ponytail", "shirt": "#38bdf8", "pants": "rbx:blackjeanswhiteshoes", "skin": "#ffd6b4", "lashes": true, "voice": "girl"},
-  "jay": {"hair": "rbx:fade", "shirt": "#f59e0b", "pants": "#222", "skin": "#a06e50", "voice": "boy2"},
-  "mom": {"hair": "rbx:sleek", "shirt": "#a855f7", "pants": "#2b2b33", "skin": "#eab892", "lashes": true, "voice": "woman"}
+  "milo": {"hair": "rbx:middlepart", "shirt": "rbx:robloxjacket", "pants": "rbx:blackjeanswhiteshoes", "skin": "#eab892", "glasses": "shades", "wear": ["adventure_pack"], "voice": "narrator"},
+  "zoe": {"hair": "rbx:ponytail", "shirt": "rbx:pastelstarburst", "pants": "rbx:beautifuljeans", "skin": "#ffd6b4", "lashes": true, "voice": "girl"},
+  "jay": {"hair": "rbx:fade", "shirt": "rbx:motorcycle", "pants": "rbx:rippedskater", "skin": "#a06e50", "voice": "boy2"},
+  "mom": {"hair": "rbx:sleek", "shirt": "rbx:simplepattern", "pants": "rbx:blackjeans", "skin": "#eab892", "lashes": true, "wear": ["jadenecklace"], "voice": "woman"}
  },
  "scenes": [
   {"loc": "city", "sky": "day_puffy", "line": "In this town, your *eye* color decides your cosmic power.", "title": "EYE COLOR = COSMIC POWER", "cam": "wide group push",

@@ -67,15 +67,40 @@ function fabricNormal() {
   normalTex.repeat.set(3, 3);
   return normalTex;
 }
+let clothShadeTex = null;
+function clothShadeMap() {
+  if (clothShadeTex) return clothShadeTex;
+  const cv = document.createElement('canvas');
+  cv.width = 64;
+  cv.height = 128;
+  const g = cv.getContext('2d');
+  const vg = g.createLinearGradient(0, 0, 0, 128);
+  vg.addColorStop(0, '#ffffff');
+  vg.addColorStop(0.65, '#f2f2f2');
+  vg.addColorStop(1, '#dcdcdc');
+  g.fillStyle = vg;
+  g.fillRect(0, 0, 64, 128);
+  const hg = g.createLinearGradient(0, 0, 64, 0);
+  hg.addColorStop(0, 'rgba(0,0,0,0.09)');
+  hg.addColorStop(0.18, 'rgba(255,255,255,0)');
+  hg.addColorStop(0.82, 'rgba(255,255,255,0)');
+  hg.addColorStop(1, 'rgba(0,0,0,0.09)');
+  g.fillStyle = hg;
+  g.fillRect(0, 0, 64, 128);
+  clothShadeTex = new THREE.CanvasTexture(cv);
+  clothShadeTex.colorSpace = THREE.SRGBColorSpace;
+  return clothShadeTex;
+}
 const skinMat = (c) =>
   rimify(new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.35, clearcoat: 0.42, clearcoatRoughness: 0.25 }));
 const clothMat = (c) =>
   rimify(
     new THREE.MeshStandardMaterial({
       color: c,
+      map: clothShadeMap(),
       roughness: 0.72,
       normalMap: fabricNormal(),
-      normalScale: new THREE.Vector2(0.4, 0.4),
+      normalScale: new THREE.Vector2(0.45, 0.45),
     }),
   );
 const shoeMat = (c) =>

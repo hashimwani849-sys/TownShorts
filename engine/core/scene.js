@@ -86,8 +86,9 @@ export async function init(timeline) {
   state.renderer.shadowMap.enabled = true;
   state.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   state.renderer.toneMapping =
-    { aces: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping }[TL.style?.tone] ?? THREE.NeutralToneMapping;
-  state.renderer.toneMappingExposure = TL.style?.exposure ?? 1; // Neutral keeps the flat toy colours; ACES muddies them (style.tone 'aces' = the old look) renderer.outputColorSpace = THREE.SRGBColorSpace;
+    { aces: THREE.ACESFilmicToneMapping, neutral: THREE.NeutralToneMapping, agx: THREE.AgXToneMapping }[TL.style?.tone] ??
+    THREE.AgXToneMapping;
+  state.renderer.toneMappingExposure = TL.style?.exposure ?? 1.05; // Blender AgX prevents blown-out highlights while preserving vibrant Roblox color contrast
   state.scene = new THREE.Scene();
   state.camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 900);
   if (TL.style?.env !== false) {
@@ -95,12 +96,14 @@ export async function init(timeline) {
     state.ENV = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
     state.scene.environment = state.ENV;
-    state.scene.environmentIntensity = 0.24;
+    state.scene.environmentIntensity = 0.3;
   } // subtle sky reflections for glass, metal, water, and Roblox plastic
-  state.hemi = new THREE.HemisphereLight('#dff1ff', '#8a9a6a', 1.1);
+  state.hemi = new THREE.HemisphereLight('#dff1ff', '#6f7e58', 1.12);
   state.scene.add(state.hemi);
-  state.amb = new THREE.AmbientLight('#ffffff', 0.25);
+  state.amb = new THREE.AmbientLight('#ffffff', 0.22);
   state.scene.add(state.amb);
+  state.fill = new THREE.DirectionalLight('#9ad0ff', 0.68);
+  state.scene.add(state.fill, state.fill.target);
   state.sun = new THREE.DirectionalLight('#fff4e0', 2.6);
   state.sun.castShadow = true;
   state.sun.shadow.mapSize.set(isSoftGL ? 2048 : 4096, isSoftGL ? 2048 : 4096);
