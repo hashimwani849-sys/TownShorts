@@ -167,6 +167,7 @@ try {
   browser = await puppeteer.launch({
     executablePath: CHROME,
     headless: true,
+    protocolTimeout: 600000,
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', ...gl, `--window-size=${TL.width},${TL.height}`],
   });
   async function openPage() {

@@ -2,6 +2,21 @@
 import * as THREE from 'three';
 import { WORLDS, WORLD_INTERIOR } from './worlds.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+function mergeBoxes(list, material, shadow = true) {
+  if (!list.length) return null;
+  const geos = list.map(([w, h, d, x, y, z, rx = 0]) => {
+    const g = new THREE.BoxGeometry(w, h, d).toNonIndexed();
+    g.deleteAttribute('uv');
+    if (rx) g.rotateX(rx);
+    g.translate(x, y + h / 2, z);
+    return g;
+  });
+  const m = new THREE.Mesh(mergeGeometries(geos, false), material);
+  m.castShadow = m.receiveShadow = shadow;
+  return m;
+}
 
 export const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const M = {};
@@ -43,21 +58,20 @@ export function textTexture(
   return t;
 }
 export function sign(text, w, h, opt = {}) {
-  return new THREE.Mesh(
-    new THREE.PlaneGeometry(w, h),
-    new THREE.MeshStandardMaterial({
-      map: textTexture(text, {
-        w: 1024,
-        h: Math.round((1024 * h) / w),
-        size: Math.min(150, ((1024 * h) / w) * 0.62),
-        ...opt,
-      }),
-      roughness: 0.6,
-      emissive: opt.glow ? '#ffffff' : '#000',
-      emissiveIntensity: opt.glow ? 0.35 : 0,
-      emissiveMap: opt.glow ? undefined : null,
+  const matOpt = {
+    map: textTexture(text, {
+      w: 1024,
+      h: Math.round((1024 * h) / w),
+      size: Math.min(150, ((1024 * h) / w) * 0.62),
+      ...opt,
     }),
-  );
+    roughness: 0.6,
+  };
+  if (opt.glow) {
+    matOpt.emissive = '#ffffff';
+    matOpt.emissiveIntensity = 0.35;
+  }
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial(matOpt));
 }
 
 // ---- procedural surface textures (canvas, deterministic) ----
@@ -348,88 +362,78 @@ const AWNING_COLS = ['#e53935', '#2563eb', '#16a34a', '#9333ea', '#f59e0b'];
 export function building(x, z, w, h, d, col, night, label, seedIdx = 0) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
-  // Main structural tower with stone base plinth and white corner pilasters
+  // Main textured body (1 mesh) + batched stone trims + batched glass + batched awning
   g.add(box(w, h, d, tmat(col === '#d9604c' ? 'brick' : 'plaster', col, w, h), 0, 0, 0));
-  g.add(box(w + 0.5, 1.3, d + 0.5, '#6b7280', 0, 0, 0));
+  const trimBoxes = [
+    [w + 0.5, 1.3, d + 0.5, 0, 0, 0],
+    [w + 1.0, 0.75, d + 1.0, 0, h - 0.3, 0],
+    [w + 0.4, 1.1, d + 0.4, 0, h + 0.4, 0],
+    [w * 0.28, 1.5, d * 0.28, -w * 0.2, h + 1.5, -d * 0.1],
+  ];
   for (const sx of [-1, 1])
-    for (const sz of [-1, 1]) g.add(box(0.7, h, 0.7, '#eef2f6', (sx * w) / 2, 0, (sz * d) / 2));
-  // Stepped rooftop parapet, cornice trim, and HVAC roof unit
-  g.add(box(w + 1.0, 0.75, d + 1.0, '#f8fafc', 0, h - 0.3, 0));
-  g.add(box(w + 0.4, 1.1, d + 0.4, shade(col, 0.8), 0, h + 0.4, 0));
-  g.add(box(w * 0.28, 1.5, d * 0.28, '#94a3b8', -w * 0.2, h + 1.5, -d * 0.1));
-  if (h > 32) {
-    g.add(box(0.35, 5.5, 0.35, '#cbd5e1', w * 0.2, h + 1.5, 0));
-    g.add(
-      box(0.65, 0.65, 0.65, mat('#ff4d4d', { emissive: '#ff2b2b', emissiveIntensity: 2.2 }), w * 0.2, h + 7.0, 0),
-    );
+    for (const sz of [-1, 1]) trimBoxes.push([0.7, h, 0.7, (sx * w) / 2, 0, (sz * d) / 2]);
+  const darkBoxes = [[w - 1.6, 5.2, 0.4, 0, 1.1, d / 2 + 0.05], [2.6, 4.3, 0.55, 0, 1.2, d / 2 + 0.12]];
+  const glassBoxes = [
+    [w - 2.6, 4.0, 0.5, 0, 1.5, d / 2 + 0.08],
+    [2.1, 3.8, 0.6, 0, 1.35, d / 2 + 0.14],
+  ];
+  trimBoxes.push([0.14, 3.8, 0.66, 0, 1.35, d / 2 + 0.16]);
+  for (let yy = 10.2; yy < h - 2.2; yy += 4.6) {
+    trimBoxes.push([w + 0.35, 0.28, d + 0.35, 0, yy - 0.65, 0]);
+    for (let xx = -w / 2 + 2.1; xx < w / 2 - 1.5; xx += 3.1) {
+      trimBoxes.push([2.2, 2.9, 0.28, xx, yy, d / 2 + 0.02]);
+      trimBoxes.push([2.5, 0.24, 0.55, xx, yy - 0.1, d / 2 + 0.18]);
+      glassBoxes.push([1.75, 2.45, 0.34, xx, yy + 0.22, d / 2 + 0.05]);
+    }
   }
   const win = night
     ? mat('#ffd36b', { emissive: '#ffb84a', emissiveIntensity: 1.5, roughness: 0.12, metalness: 0.25 })
     : mat('#4ea6e8', { roughness: 0.08, metalness: 0.6, envMapIntensity: 1.2, emissive: '#7ac7ff', emissiveIntensity: 0.16 });
-  // Ground-floor Brookhaven storefront + awning + glowing neon sign
-  const sfMat = mat('#1e293b', { roughness: 0.45 });
-  g.add(box(w - 1.6, 5.2, 0.4, sfMat, 0, 1.1, d / 2 + 0.05));
-  g.add(box(w - 2.6, 4.0, 0.5, win, 0, 1.5, d / 2 + 0.08));
-  g.add(box(2.6, 4.3, 0.55, '#334155', 0, 1.2, d / 2 + 0.12));
-  g.add(box(2.1, 3.8, 0.6, win, 0, 1.35, d / 2 + 0.14));
-  g.add(box(0.14, 3.8, 0.66, '#f8fafc', 0, 1.35, d / 2 + 0.16));
+  g.add(mergeBoxes(trimBoxes, mat('#eef2f6', { roughness: 0.7 }), false));
+  g.add(mergeBoxes(darkBoxes, mat('#1e293b', { roughness: 0.45 }), false));
+  g.add(mergeBoxes(glassBoxes, win, false));
   const awCol = AWNING_COLS[Math.abs(Math.round(x + seedIdx)) % AWNING_COLS.length];
   const nStripes = Math.max(4, Math.floor((w - 1.6) / 1.4));
   const sw = (w - 1.6) / nStripes;
+  const awA = [], awB = [];
   for (let i = 0; i < nStripes; i++) {
-    const seg = box(sw, 0.22, 2.2, i % 2 ? '#ffffff' : awCol, -(w - 1.6) / 2 + sw * (i + 0.5), 6.2, d / 2 + 1.0);
-    seg.rotation.x = 0.32;
-    g.add(seg);
+    const seg = [sw, 0.22, 2.2, -(w - 1.6) / 2 + sw * (i + 0.5), 6.2, d / 2 + 1.0, 0.32];
+    (i % 2 ? awB : awA).push(seg);
+  }
+  g.add(mergeBoxes(awA, mat(awCol), false));
+  g.add(mergeBoxes(awB, mat('#ffffff'), false));
+  if (h > 32) {
+    g.add(box(0.35, 5.5, 0.35, '#cbd5e1', w * 0.2, h + 1.5, 0));
+    g.add(box(0.65, 0.65, 0.65, mat('#ff4d4d', { emissive: '#ff2b2b', emissiveIntensity: 2.2 }), w * 0.2, h + 7.0, 0));
   }
   const shopText = label || SHOP_NAMES[Math.abs(Math.round(x * 0.3 + h)) % SHOP_NAMES.length];
   const sfSign = sign(shopText, Math.min(w - 2.2, 11), 1.65, { bg: '#0f172a', fg: '#ffe14d', glow: true });
   sfSign.position.set(0, 7.55, d / 2 + 0.32);
   g.add(sfSign);
-  // Upper-floor 3D recessed window bays with stone sills & mullions + floor bands
-  for (let yy = 10.2; yy < h - 2.2; yy += 4.6) {
-    g.add(box(w + 0.35, 0.28, d + 0.35, '#e2e8f0', 0, yy - 0.65, 0));
-    for (let xx = -w / 2 + 2.1; xx < w / 2 - 1.5; xx += 3.1) {
-      g.add(box(2.2, 2.9, 0.28, '#f1f5f9', xx, yy, d / 2 + 0.02));
-      g.add(box(1.75, 2.45, 0.34, win, xx, yy + 0.22, d / 2 + 0.05));
-      g.add(box(0.12, 2.45, 0.38, '#ffffff', xx, yy + 0.22, d / 2 + 0.07));
-      g.add(box(1.75, 0.12, 0.38, '#ffffff', xx, yy + 1.38, d / 2 + 0.07));
-      g.add(box(2.5, 0.24, 0.55, '#cbd5e1', xx, yy - 0.1, d / 2 + 0.18));
-    }
-  }
   return g;
 }
 export function car(x, z, rot, col) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
   g.rotation.y = rot;
-  const body = mat(col, { roughness: 0.24, metalness: 0.25, clearcoat: 0.75, clearcoatRoughness: 0.18 });
+  const body = new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.24, metalness: 0.25, clearcoat: 0.75, clearcoatRoughness: 0.18 });
   const glass = mat('#17253b', { roughness: 0.06, metalness: 0.7, envMapIntensity: 1.3 });
-  // Lower body + rocker trim + bumpers
   g.add(box(9.2, 1.65, 4.1, body, 0, 0.75, 0, 0.4));
   g.add(box(9.4, 0.35, 4.2, '#1e293b', 0, 0.65, 0, 0.1));
-  g.add(box(0.25, 0.85, 3.6, '#e2e8f0', 4.55, 1.0, 0, 0.08)); // grille
-  // Cabin with sloped glass windshields & side mirrors
+  g.add(box(0.25, 0.85, 3.6, '#e2e8f0', 4.55, 1.0, 0, 0.08));
   g.add(box(4.7, 1.5, 3.55, body, -0.45, 2.3, 0, 0.42));
   g.add(box(4.85, 1.12, 3.3, glass, -0.45, 2.45, 0, 0.2));
   g.add(box(4.2, 1.12, 3.62, glass, -0.45, 2.45, 0, 0.12));
-  for (const sz of [-1, 1]) g.add(box(0.35, 0.28, 0.55, body, 1.2, 2.25, sz * 2.05, 0.08));
-  // Glowing LED headlights (+X) & brake taillights (-X)
   const head = mat('#fffbe0', { emissive: '#fff4b8', emissiveIntensity: 2.2 });
   const tail = mat('#ff3b3b', { emissive: '#ff1e1e', emissiveIntensity: 2.0 });
   for (const sz of [-1.4, 1.4]) {
     g.add(box(0.22, 0.42, 0.75, head, 4.55, 1.45, sz));
     g.add(box(0.22, 0.38, 0.82, tail, -4.58, 1.48, sz));
   }
-  // Dual-tone wheels (tire + metallic hubcap)
   const tireMat = mat('#141418', { roughness: 0.85 });
   const rimMat = mat('#cbd5e1', { metalness: 0.85, roughness: 0.2 });
-  [
-    [-2.75, 1.95],
-    [2.75, 1.95],
-    [-2.75, -1.95],
-    [2.75, -1.95],
-  ].forEach(([a, b]) => {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.62, 18), tireMat);
+  [[-2.75, 1.95], [2.75, 1.95], [-2.75, -1.95], [2.75, -1.95]].forEach(([a, b]) => {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.62, 16), tireMat);
     w.rotation.x = Math.PI / 2;
     w.position.set(a, 0.92, b);
     w.castShadow = true;
