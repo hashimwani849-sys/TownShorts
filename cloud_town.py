@@ -121,7 +121,7 @@ def pick_story(state: dict, explicit_slug: str = "") -> tuple[str, dict, str]:
     return stories[0][0], stories[0][1], stories[0][0]
 
 
-def render_story(story_arg: str, slug: str, workers: int = 4, blur: int = 1, scale: float = 0.8, preview: bool = False) -> Path:
+def render_story(story_arg: str, slug: str, workers: int = 4, blur: int = 1, scale: float = 0.72, preview: bool = False) -> Path:
     env = os.environ.copy()
     env["RS_CPU"] = "1"
     env["TTS_PROVIDER"] = "kokoro"
@@ -303,7 +303,7 @@ def main() -> None:
     ap.add_argument("--story", default=os.environ.get("TOWN_STORY", "").strip())
     ap.add_argument("--workers", type=int, default=int(os.environ.get("TOWN_WORKERS", "4")))
     ap.add_argument("--blur", type=int, default=int(os.environ.get("TOWN_BLUR", "1")))
-    ap.add_argument("--scale", type=float, default=float(os.environ.get("TOWN_SCALE", "0.8")))
+    ap.add_argument("--scale", type=float, default=float(os.environ.get("TOWN_SCALE", "0.72")))
     args = ap.parse_args()
 
     state = load_state()

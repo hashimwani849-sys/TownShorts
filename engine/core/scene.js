@@ -106,7 +106,7 @@ export async function init(timeline) {
   state.scene.add(state.fill, state.fill.target);
   state.sun = new THREE.DirectionalLight('#fff4e0', 2.6);
   state.sun.castShadow = true;
-  state.sun.shadow.mapSize.set(isSoftGL ? 1536 : 4096, isSoftGL ? 1536 : 4096);
+  state.sun.shadow.mapSize.set(isSoftGL ? 1024 : 4096, isSoftGL ? 1024 : 4096);
   Object.assign(state.sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 200 });
   state.sun.shadow.bias = -0.0004;
   state.sun.shadow.normalBias = 0.025;
