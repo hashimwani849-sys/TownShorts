@@ -558,8 +558,8 @@ WORLDS.town_square = function (g, o, r) {
   put(g, H.mesh(), { far: true });
   const gm = G.mesh(
     night
-      ? { emissive: '#ffb84a', emissiveIntensity: 1.2, roughness: 0.15, metalness: 0.3 }
-      : { roughness: 0.08, metalness: 0.35 },
+      ? { emissive: '#ffb84a', emissiveIntensity: 1.6, roughness: 0.12, metalness: 0.35 }
+      : { roughness: 0.08, metalness: 0.55, envMapIntensity: 1.15, emissive: '#9fd8ff', emissiveIntensity: 0.14 },
   );
   put(g, gm, { far: true, cs: false });
   if (night)

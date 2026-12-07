@@ -68,14 +68,14 @@ function fabricNormal() {
   return normalTex;
 }
 const skinMat = (c) =>
-  rimify(new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.35, clearcoatRoughness: 0.35 }));
+  rimify(new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.35, clearcoat: 0.42, clearcoatRoughness: 0.25 }));
 const clothMat = (c) =>
   rimify(
     new THREE.MeshStandardMaterial({
       color: c,
-      roughness: 0.82,
+      roughness: 0.72,
       normalMap: fabricNormal(),
-      normalScale: new THREE.Vector2(0.35, 0.35),
+      normalScale: new THREE.Vector2(0.4, 0.4),
     }),
   );
 const shoeMat = (c) =>
@@ -236,7 +236,7 @@ function remapGeometry(part, mode) {
   return (GEO[key] = g);
 }
 
-// ---------- clothing images (own loader: the sheet repaints itself when the image arrives) ----------
+// ---------- clothing images (own loader: preloaded at init + repainted on load) ----------
 const IMG = {};
 function clothImage(kind, name, onload) {
   const k = kind + '_' + name,
@@ -247,15 +247,34 @@ function clothImage(kind, name, onload) {
     const i = new Image();
     i.onload = () => {
       e.img = i;
-      e.cbs.forEach((f) => f());
+      e.cbs.splice(0).forEach((f) => f());
     };
-    i.onerror = () => console.warn('clothing ' + name + ' missing');
+    i.onerror = () => {
+      console.warn('clothing ' + name + ' missing');
+      e.cbs.splice(0).forEach((f) => f());
+    };
     i.src = `/assets/roblox/clothes/${k}.png`;
   }
   if (onload) e.cbs.push(onload);
   return null;
 }
 const isRbx = (v) => typeof v === 'string' && v.startsWith('rbx:');
+export async function preloadClothes(cast = {}) {
+  const jobs = [];
+  for (const spec of Object.values(cast || {})) {
+    for (const [field, kind] of [['shirt', 's'], ['pants', 'p']]) {
+      const val = spec?.[field];
+      if (!isRbx(val)) continue;
+      const name = val.slice(4);
+      jobs.push(
+        new Promise((ok) => {
+          if (clothImage(kind, name, ok)) ok();
+        }),
+      );
+    }
+  }
+  await Promise.all(jobs);
+}
 function sheet(skin, layers) {
   // layers: [string colour | {kind,name}]  -> texture repainted when images load
   const cv = document.createElement('canvas');

@@ -12,6 +12,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { HueSaturationShader } from 'three/addons/shaders/HueSaturationShader.js';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 
 import { state } from './state.js';
 import { V } from './math.js';
@@ -29,6 +30,7 @@ import {
 } from '../characters/character.js';
 import { buildCreature } from '../characters/creatures.js';
 import { preloadWear, wearInfo, makeWear, partSpace } from '../characters/wear/wear.js';
+import { preloadClothes } from '../characters/r15_skin.js';
 import { preloadModelProps } from '../props/modelprops.js';
 import { initWeather } from '../environments/weather.js';
 import { preloadPBR } from '../environments/pbr.js';
@@ -40,7 +42,7 @@ import { setTreatments } from '../environments/treatments.js';
 export { skyTexture } from './portals.js';
 export { clouds } from './assets.js';
 
-export const AAA = () => state.TL.style?.look === 'aaa';
+export const AAA = () => state.TL.style?.look !== 'flat';
 // which skybox a scene shows: its own `sky` (inherited by the pipeline), or with style.look 'aaa' the one that goes with its time of day
 export const LOOK_SKY = {
   day: 'day_puffy',
@@ -92,17 +94,20 @@ export async function init(timeline) {
     const pm = new THREE.PMREMGenerator(state.renderer);
     state.ENV = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
-  } // reflections for METAL only (envify): as scene.environment it lights everything and washes out the flat toy colours and the shadows
+    state.scene.environment = state.ENV;
+    state.scene.environmentIntensity = 0.24;
+  } // subtle sky reflections for glass, metal, water, and Roblox plastic
   state.hemi = new THREE.HemisphereLight('#dff1ff', '#8a9a6a', 1.1);
   state.scene.add(state.hemi);
   state.amb = new THREE.AmbientLight('#ffffff', 0.25);
   state.scene.add(state.amb);
   state.sun = new THREE.DirectionalLight('#fff4e0', 2.6);
   state.sun.castShadow = true;
-  state.sun.shadow.mapSize.set(isSoftGL ? 512 : 4096, isSoftGL ? 512 : 4096);
-  Object.assign(state.sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 });
-  state.sun.shadow.bias = -0.0005;
-  state.sun.shadow.normalBias = 0.03;
+  state.sun.shadow.mapSize.set(isSoftGL ? 2048 : 4096, isSoftGL ? 2048 : 4096);
+  Object.assign(state.sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 200 });
+  state.sun.shadow.bias = -0.0004;
+  state.sun.shadow.normalBias = 0.025;
+  state.sun.shadow.radius = 2.0;
   state.sun.shadow.autoUpdate = false;
   state.scene.add(state.sun, state.sun.target);
   state.comp = document.createElement('canvas');
@@ -117,7 +122,7 @@ export async function init(timeline) {
   }
   await loadAtlas();
   await initWeather(state.scene, state.camera);
-  await preloadPBR();
+  await Promise.all([preloadPBR(), preloadClothes(TL.cast)]);
   registerQuarks(TL.quarks);
   try {
     registerAnims(TL.anims || (await (await fetch('/config/anims.json')).json()));
@@ -184,16 +189,17 @@ export async function init(timeline) {
       });
     }; // pollen / stars carry no depth
   }
-  if (!isSoftGL) {
-    state.bloom = new UnrealBloomPass(new THREE.Vector2(W, H), TL.style?.bloom ?? 0.35, 0.55, 0.82);
-    state.composer.addPass(state.bloom);
-  }
+  state.bloom = new UnrealBloomPass(new THREE.Vector2(W, H), TL.style?.bloom ?? 0.36, 0.52, 0.78);
+  state.composer.addPass(state.bloom);
   state.composer.addPass(new OutputPass());
   const sat = new ShaderPass(HueSaturationShader);
-  sat.uniforms.saturation.value = TL.style?.saturation ?? 0.14;
+  sat.uniforms.saturation.value = TL.style?.saturation ?? 0.16;
   state.composer.addPass(sat);
   state.grade = gradePass(W / H);
   state.composer.addPass(state.grade);
+  const fxaa = new ShaderPass(FXAAShader);
+  fxaa.material.uniforms.resolution.value.set(1 / W, 1 / H);
+  state.composer.addPass(fxaa);
   await initSky(
     state.scene,
     state.renderer,

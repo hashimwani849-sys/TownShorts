@@ -160,8 +160,11 @@ export function drawEye(g, cx, cy, e, gz, blink, side, ph = 0) {
     g.stroke();
     return;
   }
-  const { rx, ry } = e,
-    lid = e.lid || e.slant ? lidPoly(cx, cy, e, side) : null;
+  const rx = e.rx ?? 38,
+    ry = e.ry ?? 43,
+    pr = e.pr ?? 16,
+    eyeSpec = { ...e, rx, ry, pr },
+    lid = e.lid || e.slant ? lidPoly(cx, cy, eyeSpec, side) : null;
   g.save();
   g.beginPath();
   g.ellipse(cx, cy, rx, ry, 0, 0, TAU);
@@ -172,8 +175,14 @@ export function drawEye(g, cx, cy, e, gz, blink, side, ph = 0) {
   }
   g.fillStyle = e.dull ? '#d9d9d9' : '#ffffff';
   g.fillRect(cx - rx - 2, cy - ry - 2, rx * 2 + 4, ry * 2 + 4);
-  const pr = e.pr,
-    px = cx + clamp(gz[0], -1, 1) * Math.max(0, rx - pr - 7),
+  if (!e.dull) {
+    const sh = g.createLinearGradient(cx, cy - ry, cx, cy + ry);
+    sh.addColorStop(0, 'rgba(180,210,245,0.22)');
+    sh.addColorStop(0.45, 'rgba(255,255,255,0)');
+    g.fillStyle = sh;
+    g.fillRect(cx - rx - 2, cy - ry - 2, rx * 2 + 4, ry * 2 + 4);
+  }
+  const px = cx + clamp(gz[0], -1, 1) * Math.max(0, rx - pr - 7),
     py = cy + clamp(gz[1], -1, 1) * Math.max(0, ry - pr - 7);
   if (e.hearts) {
     const s = pr * (1 + 0.12 * Math.sin((ph / 8) * TAU));
@@ -189,14 +198,24 @@ export function drawEye(g, cx, cy, e, gz, blink, side, ph = 0) {
     g.beginPath();
     g.arc(px, py, pr, 0, TAU);
     g.fill();
+    if (!e.dull && pr >= 10) {
+      g.fillStyle = e.iris || '#2b528c';
+      g.beginPath();
+      g.arc(px, py + pr * 0.18, pr * 0.62, 0, TAU);
+      g.fill();
+      g.fillStyle = BLK;
+      g.beginPath();
+      g.arc(px, py, pr * 0.56, 0, TAU);
+      g.fill();
+    }
     if (e.hl !== 0) {
       g.fillStyle = '#fff';
       g.beginPath();
-      g.arc(px + pr * 0.34, py - pr * 0.36, Math.max(2, pr * 0.3), 0, TAU);
+      g.arc(px + pr * 0.34, py - pr * 0.36, Math.max(2.5, pr * 0.32), 0, TAU);
       g.fill();
-      if (pr > 10) {
+      if (pr > 9) {
         g.beginPath();
-        g.arc(px - pr * 0.3, py + pr * 0.34, pr * 0.14, 0, TAU);
+        g.arc(px - pr * 0.3, py + pr * 0.34, Math.max(1.5, pr * 0.16), 0, TAU);
         g.fill();
       }
     }

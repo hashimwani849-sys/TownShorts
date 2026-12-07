@@ -122,39 +122,116 @@ function fallbackCanvas(c) {
   const cv = document.createElement('canvas');
   cv.width = 2048;
   cv.height = 1024;
-  const g = cv.getContext('2d');
+  const g = cv.getContext('2d'),
+    W = cv.width,
+    H = cv.height;
   const top = (c.hemi && c.hemi[0]) || '#7ec8ff';
   const bot = (c.fog && c.fog[0]) || '#cfe6ff';
-  const gr = g.createLinearGradient(0, 0, 0, cv.height);
-  if (c.time === 'night' || c.time === 'spooky') {
-    gr.addColorStop(0, '#0a1026');
-    gr.addColorStop(0.48, top);
-    gr.addColorStop(0.55, bot);
-    gr.addColorStop(1, bot);
-    g.fillStyle = gr;
-    g.fillRect(0, 0, cv.width, cv.height);
-    let sd = 17;
-    const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 650; i++) {
-      g.fillStyle = `rgba(255,255,255,${0.25 + R() * 0.75})`;
-      const s = 1 + R() * 2;
-      g.fillRect(R() * cv.width, R() * cv.height * 0.48, s, s);
-    }
-  } else {
-    gr.addColorStop(0, '#3e92f5');
-    gr.addColorStop(0.38, top);
+  const isNight = c.time === 'night' || c.time === 'spooky';
+  const isSunset = c.time === 'sunset';
+  const sunX = (c.sunU ?? 0.61) * W;
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  if (isNight) {
+    gr.addColorStop(0, '#040718');
+    gr.addColorStop(0.28, '#101844');
+    gr.addColorStop(0.47, top);
     gr.addColorStop(0.54, bot);
     gr.addColorStop(1, bot);
-    g.fillStyle = gr;
-    g.fillRect(0, 0, cv.width, cv.height);
-    let sd = 23;
-    const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 90; i++) {
-      const x = R() * cv.width, y = cv.height * (0.1 + R() * 0.34);
-      g.fillStyle = `rgba(255,255,255,${0.12 + R() * 0.16})`;
-      g.beginPath();
-      g.ellipse(x, y, 50 + R() * 140, 12 + R() * 24, 0, 0, 7);
-      g.fill();
+  } else if (isSunset) {
+    gr.addColorStop(0, '#2a2f78');
+    gr.addColorStop(0.26, '#8a4c9e');
+    gr.addColorStop(0.45, '#ff8e5e');
+    gr.addColorStop(0.54, bot);
+    gr.addColorStop(1, bot);
+  } else {
+    gr.addColorStop(0, '#1e6fe8');
+    gr.addColorStop(0.22, '#3d98f7');
+    gr.addColorStop(0.43, top);
+    gr.addColorStop(0.53, bot);
+    gr.addColorStop(1, bot);
+  }
+  g.fillStyle = gr;
+  g.fillRect(0, 0, W, H);
+
+  let sd = 17 + Math.round((c.sunU ?? 0.6) * 100);
+  const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+
+  if (isNight) {
+    // Soft cosmic nebula & aurora ribbon + dense star clusters + glowing moon
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 42; i++) {
+      const x = R() * W,
+        y = H * (0.14 + 0.14 * Math.sin((x / W) * 9) + (R() - 0.5) * 0.14),
+        rx = 90 + R() * 200;
+      const col = i % 3 === 0 ? '80,220,255' : i % 3 === 1 ? '145,95,255' : '90,255,195';
+      const ng = g.createRadialGradient(x, y, 0, x, y, rx);
+      ng.addColorStop(0, `rgba(${col},0.11)`);
+      ng.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = ng;
+      g.fillRect(x - rx, y - rx, rx * 2, rx * 2);
+    }
+    g.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 1600; i++) {
+      const b = R();
+      g.fillStyle = `rgba(${b > 0.85 ? '210,235,255' : '255,255,255'},${0.3 + R() * 0.7})`;
+      const s = b > 0.96 ? 3.2 : 1 + R() * 1.8;
+      g.fillRect(R() * W, R() * H * 0.49, s, s);
+    }
+    const moonY = H * 0.25;
+    const mg = g.createRadialGradient(sunX, moonY, 8, sunX, moonY, 130);
+    mg.addColorStop(0, 'rgba(230,242,255,0.95)');
+    mg.addColorStop(0.22, 'rgba(180,210,255,0.45)');
+    mg.addColorStop(1, 'rgba(120,160,255,0)');
+    g.fillStyle = mg;
+    g.beginPath();
+    g.arc(sunX, moonY, 130, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#f5f9ff';
+    g.beginPath();
+    g.arc(sunX, moonY, 22, 0, Math.PI * 2);
+    g.fill();
+  } else {
+    // Glowing Roblox sun disc + solar atmospheric corona
+    const sunY = H * (isSunset ? 0.42 : 0.26);
+    const sg = g.createRadialGradient(sunX, sunY, 6, sunX, sunY, 240);
+    sg.addColorStop(0, 'rgba(255,255,245,1)');
+    sg.addColorStop(0.14, isSunset ? 'rgba(255,200,120,0.75)' : 'rgba(255,248,210,0.65)');
+    sg.addColorStop(0.45, isSunset ? 'rgba(255,130,90,0.22)' : 'rgba(200,235,255,0.16)');
+    sg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sg;
+    g.beginPath();
+    g.arc(sunX, sunY, 240, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#fffff4';
+    g.beginPath();
+    g.arc(sunX, sunY, 26, 0, Math.PI * 2);
+    g.fill();
+
+    // Sculpted layered puffy Roblox cumulus clouds (with sunlit tops & soft sky bottoms)
+    for (let i = 0; i < 48; i++) {
+      const cx = R() * W,
+        cy = H * (0.14 + R() * 0.3),
+        cw = 70 + R() * 140,
+        ch = 20 + R() * 34;
+      const drawCloud = (ox) => {
+        g.fillStyle = isSunset ? 'rgba(190,145,195,0.45)' : 'rgba(175,212,248,0.48)';
+        for (let k = -2; k <= 2; k++) {
+          g.beginPath();
+          g.ellipse(ox + k * cw * 0.22, cy + ch * 0.25, cw * 0.28, ch * 0.65, 0, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.fillStyle = isSunset ? 'rgba(255,220,190,0.82)' : 'rgba(255,255,255,0.88)';
+        for (let k = -2; k <= 2; k++) {
+          const lift = k === 0 ? -ch * 0.26 : Math.abs(k) === 1 ? -ch * 0.1 : 0;
+          const sc = k === 0 ? 1 : 0.78;
+          g.beginPath();
+          g.ellipse(ox + k * cw * 0.2, cy + lift, cw * 0.26 * sc, ch * 0.68 * sc, 0, 0, Math.PI * 2);
+          g.fill();
+        }
+      };
+      drawCloud(cx);
+      if (cx < cw) drawCloud(cx + W);
+      if (cx > W - cw) drawCloud(cx - W);
     }
   }
   const eq = new THREE.CanvasTexture(cv);

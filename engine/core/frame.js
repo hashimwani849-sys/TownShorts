@@ -217,8 +217,8 @@ export function render3D(t) {
       }
     }
     const bp = 2.9 + (A.ph % 1) * 1.6,
-      bt = (t + A.ph * 3) % bp; // own blink rhythm per character; every 3rd blink is a double; a blink also covers every expression change (hides the face swap)
-    let blink = bt < 0.11 || (Math.floor((t + A.ph * 3) / bp) % 3 === 0 && bt > 0.26 && bt < 0.36) || st.xt < 0.1;
+      bt = (t + A.ph * 3) % bp; // own blink rhythm per character; every 3rd blink is a double
+    let blink = bt < 0.11 || (Math.floor((t + A.ph * 3) / bp) % 3 === 0 && bt > 0.26 && bt < 0.36);
     const wd = mouth > 0 ? (s.words || []).find((w) => t >= w.s && t < w.e) : null; // face v2: eye gaze, brows, tears, vowel mouth (engine/characters/face/face2.js); undefined = plain atlas face
     let faceExpr = st.expr;
     if (m.faceSwap) {

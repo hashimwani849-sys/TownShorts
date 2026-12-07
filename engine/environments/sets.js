@@ -7,7 +7,7 @@ export const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 214748
 const M = {};
 export const mat = (c, o = {}) => {
   const k = c + JSON.stringify(o);
-  return M[k] || (M[k] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, ...o }));
+  return M[k] || (M[k] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, ...o }));
 };
 export function box(w, h, d, c, x = 0, y = 0, z = 0, r = 0, o = {}) {
   const g = r ? new RoundedBoxGeometry(w, h, d, 2, r) : new THREE.BoxGeometry(w, h, d);

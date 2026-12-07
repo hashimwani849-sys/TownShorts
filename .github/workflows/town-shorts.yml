@@ -21,9 +21,9 @@ on:
         default: ''
         type: string
       scale:
-        description: 'Render scale (0.67 = 724x1286 fast HD, 1.0 = 1080x1920)'
+        description: 'Render scale (0.8 = 864x1536 crisp HD, 1.0 = 1080x1920)'
         required: false
-        default: '0.67'
+        default: '0.8'
         type: string
 
 concurrency:
@@ -33,7 +33,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
 
@@ -83,7 +83,7 @@ jobs:
         env:
           CLOUD_MODE: ${{ github.event_name == 'schedule' && 'auto' || inputs.mode }}
           TOWN_STORY: ${{ inputs.story || '' }}
-          TOWN_SCALE: ${{ inputs.scale || '0.67' }}
+          TOWN_SCALE: ${{ inputs.scale || '0.8' }}
           TOWN_WORKERS: '4'
           TOWN_BLUR: '1'
           CLOUD_MAX_DAILY_UPLOADS: '1'
