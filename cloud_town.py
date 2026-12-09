@@ -74,17 +74,17 @@ def list_eligible_stories() -> list[tuple[str, dict]]:
             continue
         items.append((slug, data))
 
-    # Prioritize initial verified batch, then user-approved superpower/cosmic stories next
+    # Prioritize approved superpower/cosmic stories right at the front, before recycling older library stories
     priority = {
-        "bored-emergency": 0,
-        "loudest-mayor": 1,
-        "paid-compliments": 2,
-        "power-swap-town": 3,
-        "cosmic-eyes-world": 4,
-        "gravity-upside-down": 5,
-        "time-thief-stars": 6,
-        "snow-lies": 7,
-        "cloud-walkers": 8,
+        "cosmic-eyes-world": 0,
+        "gravity-upside-down": 1,
+        "time-thief-stars": 2,
+        "snow-lies": 3,
+        "cloud-walkers": 4,
+        "power-swap-town": 90,
+        "bored-emergency": 91,
+        "loudest-mayor": 92,
+        "paid-compliments": 93,
     }
 
     def sort_key(item: tuple[str, dict]):
@@ -98,7 +98,7 @@ def list_eligible_stories() -> list[tuple[str, dict]]:
     return items
 
 
-def pick_story(state: dict, explicit_slug: str = "") -> tuple[str, dict, str]:
+def pick_story(state: dict, explicit_slug: str = "", live_titles: set[str] | None = None) -> tuple[str, dict, str]:
     if explicit_slug:
         for cand in (ROOT / explicit_slug, ROOT / "stories" / "_drafts" / explicit_slug / "story.json", ROOT / "stories" / explicit_slug / "story.json"):
             if cand.is_file():
@@ -111,9 +111,16 @@ def pick_story(state: dict, explicit_slug: str = "") -> tuple[str, dict, str]:
         raise RuntimeError("No eligible Three.js stories found in stories/")
 
     seen = set(state.get("seen", []))
+    live = live_titles or set()
     for slug, data in stories:
-        if slug not in seen:
-            return slug, data, slug
+        if slug in seen:
+            continue
+        meta_title = re.sub(r"[^a-z0-9]+", " ", format_youtube_meta(slug, data)["title"].lower().replace("#shorts", "")).strip()
+        raw_title = re.sub(r"[^a-z0-9]+", " ", (data.get("title") or "").lower()).strip()
+        if meta_title in live or raw_title in live:
+            state.setdefault("seen", []).append(slug)
+            continue
+        return slug, data, slug
 
     # All seen -> recycle oldest from beginning
     state["seen"] = []
@@ -121,7 +128,7 @@ def pick_story(state: dict, explicit_slug: str = "") -> tuple[str, dict, str]:
     return stories[0][0], stories[0][1], stories[0][0]
 
 
-def render_story(story_arg: str, slug: str, workers: int = 4, blur: int = 1, scale: float = 0.72, preview: bool = False) -> Path:
+def render_story(story_arg: str, slug: str, workers: int = 4, blur: int = 1, scale: float = 0.67, preview: bool = False) -> Path:
     env = os.environ.copy()
     env["RS_CPU"] = "1"
     env["TTS_PROVIDER"] = "kokoro"
@@ -223,7 +230,7 @@ def refresh_google_token(client_id: str, client_secret: str, refresh_token: str)
     return data["access_token"]
 
 
-def upload_to_youtube(mp4: Path, meta: dict) -> str:
+def get_yt_access_token() -> str:
     raw_accounts = os.environ.get("TOWN_YT_ACCOUNTS_JSON", "").strip()
     client_id = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
     client_secret = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
@@ -240,8 +247,39 @@ def upload_to_youtube(mp4: Path, meta: dict) -> str:
             acct = next(iter(accounts.values()))
     else:
         raise RuntimeError("Invalid TOWN_YT_ACCOUNTS_JSON format")
+    return refresh_google_token(client_id, client_secret, acct["refresh_token"])
 
-    token = refresh_google_token(client_id, client_secret, acct["refresh_token"])
+
+def fetch_recent_yt_titles(max_results: int = 50) -> set[str]:
+    """Fetch normalized titles already uploaded on RobloxTown to prevent cache-miss duplicates."""
+    try:
+        token = get_yt_access_token()
+        req = urllib.request.Request(
+            "https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        ch = json.loads(urllib.request.urlopen(req, timeout=20).read().decode())
+        up_id = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        req2 = urllib.request.Request(
+            f"https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId={up_id}&maxResults={max_results}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        pl = json.loads(urllib.request.urlopen(req2, timeout=20).read().decode())
+        titles = set()
+        for it in pl.get("items", []):
+            t = (it.get("snippet") or {}).get("title") or ""
+            norm = re.sub(r"[^a-z0-9]+", " ", t.lower().replace("#shorts", "")).strip()
+            if norm:
+                titles.add(norm)
+        print(f"[DEDUP] Loaded {len(titles)} existing YouTube titles", flush=True)
+        return titles
+    except Exception as e:
+        print(f"[DEDUP] Could not fetch live titles: {e}", flush=True)
+        return set()
+
+
+def upload_to_youtube(mp4: Path, meta: dict) -> str:
+    token = get_yt_access_token()
 
     snippet_body = {
         "snippet": {
@@ -303,7 +341,7 @@ def main() -> None:
     ap.add_argument("--story", default=os.environ.get("TOWN_STORY", "").strip())
     ap.add_argument("--workers", type=int, default=int(os.environ.get("TOWN_WORKERS", "4")))
     ap.add_argument("--blur", type=int, default=int(os.environ.get("TOWN_BLUR", "1")))
-    ap.add_argument("--scale", type=float, default=float(os.environ.get("TOWN_SCALE", "0.72")))
+    ap.add_argument("--scale", type=float, default=float(os.environ.get("TOWN_SCALE", "0.67")))
     args = ap.parse_args()
 
     state = load_state()
@@ -340,8 +378,9 @@ def main() -> None:
         cleanup_render_cache()
         return
 
+    live_titles = fetch_recent_yt_titles() if args.mode == "auto" else set()
     target_slug = args.story or ("bored-emergency" if args.mode == "test_render" and not args.story else "")
-    slug, story, story_arg = pick_story(state, target_slug)
+    slug, story, story_arg = pick_story(state, target_slug, live_titles=live_titles)
     print(f"[PICK] mode={args.mode} slug={slug} title={story.get('title', '')!r}", flush=True)
 
     mp4 = render_story(story_arg, slug, workers=args.workers, blur=args.blur, scale=args.scale)

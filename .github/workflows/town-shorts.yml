@@ -21,9 +21,9 @@ on:
         default: ''
         type: string
       scale:
-        description: 'Render scale (0.72 = 778x1382 fast HD + FXAA, 1.0 = 1080x1920)'
+        description: 'Render scale (0.67 = 724x1286 fast HD + FXAA, 1.0 = 1080x1920)'
         required: false
-        default: '0.72'
+        default: '0.67'
         type: string
 
 concurrency:
@@ -88,7 +88,7 @@ jobs:
         env:
           CLOUD_MODE: ${{ github.event_name == 'schedule' && 'auto' || inputs.mode }}
           TOWN_STORY: ${{ inputs.story || '' }}
-          TOWN_SCALE: ${{ inputs.scale || '0.72' }}
+          TOWN_SCALE: ${{ inputs.scale || '0.67' }}
           TOWN_WORKERS: '4'
           TOWN_BLUR: '1'
           CLOUD_MAX_DAILY_UPLOADS: '1'

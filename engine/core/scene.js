@@ -95,9 +95,7 @@ export async function init(timeline) {
     const pm = new THREE.PMREMGenerator(state.renderer);
     state.ENV = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
-    state.scene.environment = state.ENV;
-    state.scene.environmentIntensity = 0.3;
-  } // subtle sky reflections for glass, metal, water, and Roblox plastic
+  } // reflections for METAL/wearables only (envify): avoids costly PMREM lookup per world pixel in SwiftShader
   state.hemi = new THREE.HemisphereLight('#dff1ff', '#6f7e58', 1.12);
   state.scene.add(state.hemi);
   state.amb = new THREE.AmbientLight('#ffffff', 0.22);
