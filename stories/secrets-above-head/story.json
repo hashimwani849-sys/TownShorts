@@ -1,0 +1,53 @@
+{
+ "title": "In This Town, Your Secret Floats Above Your Head",
+ "genre": "in_this_town",
+ "narrator": "narrator",
+ "dialogue": true,
+ "music": "curious",
+ "musicVol": 0.14,
+ "style": {"captionWords": 1, "uppercase": true, "emphColor": "#FFE14D"},
+ "publish": {
+  "title": "Your SECRET Floats Above Your Head In This Town #shorts",
+  "description": "In this town, every kid's biggest secret glows right above their head — until bully Jay tries hiding his under a hat. What secret would float above your head?",
+  "tags": ["in this town", "roblox story", "roblox animation", "roblox shorts", "storytime", "school roblox"],
+  "caption": "Never take off a kid's cap when secrets float above heads 👀✨ #shorts"
+ },
+ "cast": {
+  "milo": {"hair": "rbx:376548738", "shirt": "rbx:denimhoodie", "pants": "rbx:blackjeanswhiteshoes", "skin": "#eab892", "wear": ["adventure_pack"], "voice": "narrator"},
+  "zoe": {"hair": "rbx:6501746646", "shirt": "rbx:pastelstarburst", "pants": "rbx:beautifuljeans", "skin": "#ffd6b4", "lashes": true, "voice": "girl"},
+  "max": {"hair": "rbx:376524487", "shirt": "rbx:greenjersey", "pants": "rbx:jeanshortswhiteshoes", "skin": "#f5c79a", "scale": 0.85, "voice": "boy"},
+  "jay": {"hair": "rbx:fade", "shirt": "rbx:motorcycle", "pants": "rbx:rippedskater", "skin": "#a06e50", "hat": "redcap", "voice": "boy2"}
+ },
+ "scenes": [
+  {"loc": "park", "sky": "day_puffy", "line": "In this town, your biggest *secret* floats above your head.", "title": "SECRETS FLOAT ABOVE HEADS", "cam": "wide group push",
+   "actors": ["zoe -2,0 f20 shrug/awkward", "max 2,0 f-20 jump/happy", "milo 0,0 f0 idle/nervous"],
+   "fx": [{"type": "label", "on": "zoe", "text": "2AM CEREAL FAN", "color": "#38bdf8"}, {"type": "label", "on": "max", "text": "HUGS TEDDY BEAR", "color": "#facc15"}],
+   "sfx": "sparkle@secret"},
+  {"line": "Zoe hides in the *kitchen* eating cereal at 2 AM.", "cam": "close zoe",
+   "actors": ["zoe 0,0 f0 idle/shy"], "fx": [{"type": "label", "on": "zoe", "text": "2AM CEREAL FAN", "color": "#38bdf8"}], "sfx": "pop@kitchen"},
+  {"line": "Only Jay wore a giant red *cap* to block his sign.", "cam": "medium jay punch",
+   "actors": ["jay 0,0 f0 idle/smug"], "sfx": "whoosh@cap"},
+  {"speaker": "jay", "line": "My tag says *FEARLESS* — unlike you crybabies!", "cam": "close jay",
+   "actors": ["jay 0,0 f0 point/mischief"], "sfx": "gasp@fearless*0.6"},
+  {"line": "Then a sudden park *storm* blew across the trees!", "loc": "park", "weather": "rain", "cam": "wide group pull",
+   "actors": ["jay -1,0 f0 shocked/scared", "milo 1.5,0 f-20 idle/surprised"], "sfx": "wind@storm"},
+  {"line": "WHOOSH! The wind ripped Jay's cap straight into the *sky*!", "cam": "medium jay shake",
+   "actors": ["jay 0,0 f0 shocked/horrified"],
+   "fx": [{"type": "label", "on": "jay", "text": "SCARED OF THE DARK", "color": "#ff3b3b", "glitch": true}], "sfx": "vineboom@sky"},
+  {"line": "Wait... Jay sleeps with *three* dinosaur nightlights on?!", "cam": "close jay",
+   "actors": ["jay 0,0 f0 sitfloor/shy"],
+   "fx": [{"type": "label", "on": "jay", "text": "3 DINO NIGHTLIGHTS", "color": "#ff3b3b"}], "sfx": "pop@nightlights"},
+  {"line": "Then Jay pointed at *Milo*. What was MY secret?", "cam": "medium group",
+   "actors": ["jay -2,0 f25 point/angry", "milo 1.5,0 f-25 idle/nervous"], "sfx": "heartbeat@0.1"},
+  {"line": "Everyone gasped as Milo's glowing golden sign lit *up*!", "cam": "close milo push",
+   "actors": ["milo 0,0 f0 idle/awe"],
+   "fx": [{"type": "label", "on": "milo", "text": "FEEDS STRAY PUPPIES", "color": "#22c55e"}, {"type": "sparkles", "on": "milo"}], "sfx": "ding@lit"},
+  {"line": "Milo spent every lunch dollar feeding stray *puppies* behind school!", "cam": "wide group",
+   "actors": ["zoe -2,0 f25 clap/love", "max 2,0 f-25 cheer/whee", "milo 0,0 f0 shrug/shy"],
+   "fx": [{"type": "label", "on": "milo", "text": "TOWN PUPPY HERO", "color": "#22c55e"}, {"type": "heal_sparkles", "on": "milo"}], "sfx": "sparkle@puppies"},
+  {"line": "Even Jay quietly handed Milo his extra *sandwich*.", "cam": "medium group",
+   "actors": ["jay -1.5,0 f20 hug_give/shy", "milo 1.5,0 f-20 idle/relieved"], "sfx": "ding@sandwich"},
+  {"line": "Subscribe if you wouldn't *hide* a kindness secret!", "cam": "wide group pull",
+   "actors": ["milo 0,0 f0 cheer/happy", "zoe -2.5,0 f20 cheer/grin", "max 2.5,0 f-20 jump/laugh"], "fx": "confetti:milo", "sfx": "tada@secret"}
+ ]
+}

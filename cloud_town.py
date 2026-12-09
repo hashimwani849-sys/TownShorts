@@ -74,13 +74,15 @@ def list_eligible_stories() -> list[tuple[str, dict]]:
             continue
         items.append((slug, data))
 
-    # Prioritize approved superpower/cosmic stories right at the front, before recycling older library stories
+    # Prioritize approved cosmic/superpower + viral comedy "In This Town" hits
     priority = {
         "cosmic-eyes-world": 0,
-        "gravity-upside-down": 1,
-        "time-thief-stars": 2,
-        "snow-lies": 3,
-        "cloud-walkers": 4,
+        "laugh-costs-cash": 1,
+        "gravity-upside-down": 2,
+        "secrets-above-head": 3,
+        "time-thief-stars": 4,
+        "snow-lies": 5,
+        "cloud-walkers": 6,
         "power-swap-town": 90,
         "bored-emergency": 91,
         "loudest-mayor": 92,
