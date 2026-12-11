@@ -1,0 +1,47 @@
+{
+ "title": "Stop Editing Shorts On Your Phone — ClipForge Studio",
+ "genre": "in_this_town",
+ "narrator": "narrator",
+ "dialogue": true,
+ "music": "upbeat",
+ "musicVol": 0.14,
+ "style": {"captionWords": 1, "uppercase": true, "emphColor": "#06E6FF"},
+ "publish": {
+  "title": "Free App Runs 2 YouTube Channels at 0% RAM #shorts",
+  "description": "ClipForge Studio runs AI viral clipping AND 3D animated Shorts in the cloud with AES-256 encryption, Google Login, and 100% free access. Download via link in bio!",
+  "tags": ["clipforge studio", "ai video", "3d animation", "youtube automation", "reels", "shorts"],
+  "caption": "Still editing 3 hours on your phone? Get ClipForge Studio FREE (0% RAM) ⚡📲 #shorts #reels"
+ },
+ "cast": {
+  "milo": {"hair": "rbx:376548738", "shirt": "rbx:robloxjacket", "pants": "rbx:blackjeanswhiteshoes", "skin": "#eab892", "wear": ["adventure_pack"], "voice": "boy"},
+  "zoe": {"hair": "rbx:6501746646", "shirt": "rbx:pastelstarburst", "pants": "rbx:beautifuljeans", "skin": "#ffd6b4", "lashes": true, "voice": "narrator"},
+  "jay": {"hair": "rbx:1103003368", "shirt": "rbx:motorcycle", "pants": "rbx:rippedskater", "skin": "#a06e50", "voice": "boy2"}
+ },
+ "scenes": [
+  {"loc": "city", "sky": "day_puffy", "line": "Why are you still *editing* for three hours on your phone?!", "title": "0% PHONE RAM", "cam": "wide group push",
+   "actors": ["milo -1.5,0 f20 tired/dead_inside hold:phone", "zoe 1.5,0 f-20 talk/smug hold:phone", "jay 3.5,0 f-35 /curious"],
+   "fx": [{"type": "label", "on": "milo", "text": "3 HOURS", "color": "#ff3b5c"}], "sfx": "vineboom@editing"},
+  {"speaker": "milo", "line": "Because making *Shorts* melts my battery and eats all my storage!", "cam": "close milo",
+   "actors": ["milo 0,0 f0 facepalm/tired"], "sfx": "fail@battery*0.8"},
+  {"speaker": "zoe", "loc": "city", "sky": "nebula", "line": "Bro, let *ClipForge* Studio do everything in the cloud at ZERO phone RAM!", "cam": "medium zoe punch",
+   "actors": ["zoe 0,0 f0 point/confident hold:phone"],
+   "fx": [{"type": "label", "on": "zoe", "text": "0% RAM", "color": "#06b6d4"}, "magic_aura:zoe stars:zoe"], "sfx": "ding@clipforge", "overlay": "flash"},
+  {"line": "One tiny app controls *million*-view stream clips AND three-D animated stories!", "cam": "wide group orbit",
+   "actors": ["zoe -1.5,0 f15 cheer/proud", "milo 1.5,0 f-20 shocked/starstruck", "jay 3.5,0 f-30 /shocked"],
+   "fx": ["glow_orb:zoe", "portal_swirl:zoe"], "sfx": "whoosh@million", "overlay": "speedlines"},
+  {"line": "Press one button... and cloud servers render and *publish* while your phone stays cold!", "cam": "medium zoe push",
+   "actors": ["zoe 0,0 f0 dance/happy hold:phone", "milo -2.5,0 f25 /awe"],
+   "fx": ["sparkles:zoe", "shockwave_ring:zoe"], "sfx": "sparkle@publish"},
+  {"line": "Plus every account locks behind *hardware* A-E-S two-fifty-six encryption!", "cam": "close zoe",
+   "actors": ["zoe 0,0 f0 talk/confident"],
+   "fx": [{"type": "label", "on": "zoe", "text": "AES-256 LOCKED", "color": "#10b981"}, "magic_aura:zoe"], "sfx": "click@encryption"},
+  {"speaker": "jay", "line": "Wait... how much does this *magic* app cost? Twenty bucks a month?!", "cam": "close jay",
+   "actors": ["jay 0,0 f0 shocked/worried"], "sfx": "gasp@cost"},
+  {"speaker": "zoe", "line": "Try *ZERO* dollars! Every single feature is one hundred percent FREE!", "cam": "extreme zoe punch",
+   "actors": ["zoe 0,0 f0 jump/laugh"],
+   "fx": [{"type": "label", "on": "zoe", "text": "$0 FREE", "color": "#FFE14D", "glitch": true}, "magic_burst:zoe confetti:zoe"], "sfx": "tada@free", "overlay": "flash"},
+  {"line": "Comment *CLIP* or tap the link in bio to grab ClipForge Studio right now!", "cam": "wide group pull",
+   "actors": ["milo -1.8,0 f15 cheer/grin", "zoe 0.2,0 f0 jump/whee hold:trophy", "jay 2.3,0 f-20 cheer/happy"],
+   "fx": ["sparkles:zoe", "confetti:milo"], "sfx": "coin@now"}
+ ]
+}
