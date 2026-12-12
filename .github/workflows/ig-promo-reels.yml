@@ -1,0 +1,110 @@
+name: ClipForge Studio Daily IG Promo Reels
+
+on:
+  schedule:
+    # Daily at 12:00 PM IST (06:30 UTC) — completely separate from RobloxTown YouTube
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+    inputs:
+      pillar:
+        description: 'Promo topic pillar (leave auto to rotate daily)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - ig-ad-peakcut-clipper
+          - ig-ad-17-ai-brains
+          - ig-ad-security-vault
+          - ig-ad-latest-update
+          - ig-ad-streamer-radar
+      scale:
+        description: 'Render scale (0.67 = 724x1286 fast HD, 1.0 = 1080x1920)'
+        required: false
+        default: '0.67'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clipforge-ig-promo
+  cancel-in-progress: false
+
+jobs:
+  render-ig-promo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Restore Kokoro models, 3D GLB props & IG promo state
+        uses: actions/cache@v4
+        with:
+          path: |
+            tools/audio/tts/models
+            assets/models
+            cache/tts
+            ig_promo_data
+          key: town-ig-promo-v1-${{ github.run_id }}
+          restore-keys: |
+            town-ig-promo-v1-
+            town-cache-v2-
+
+      - name: Install dependencies and verify Chrome + FFmpeg
+        run: |
+          npm ci || npm install
+          python -m pip install -r requirements.txt pillow
+          mkdir -p tools/audio/tts/models
+          if [ ! -f tools/audio/tts/models/kokoro-v1.0.int8.onnx ]; then
+            curl -L --fail -o tools/audio/tts/models/kokoro-v1.0.int8.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
+          fi
+          if [ ! -f tools/audio/tts/models/voices-v1.0.bin ]; then
+            curl -L --fail -o tools/audio/tts/models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          fi
+          if [ ! -f assets/models/manifest.json ]; then
+            python tools/assets/download_catalog_models.py || true
+          fi
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg
+          fi
+          if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y chromium-browser
+          fi
+
+      - name: Generate & Render Fresh 3D IG Reel (0% Phone RAM)
+        env:
+          IG_PILLAR: ${{ inputs.pillar || 'auto' }}
+          TOWN_SCALE: ${{ inputs.scale || '0.67' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python tools/ig_promo_daily.py
+
+      - name: Publish Latest IG Reel to Rolling Release (1-Tap Phone Download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          MP4=$(find ig_publish -type f -name '*.mp4' | head -n 1)
+          CAP=$(find ig_publish -type f -name 'caption.txt' | head -n 1)
+          gh release delete ig-reels-latest --yes --cleanup-tag || true
+          gh release create ig-reels-latest "$MP4" "$CAP" \
+            --title "Latest Daily ClipForge 3D IG Reel" \
+            --notes-file "$CAP"
+
+      - name: Upload IG Reel Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ig-promo-reel-${{ github.run_id }}
+          path: ig_publish/*/*
+          retention-days: 14
