@@ -18,6 +18,7 @@ on:
           - ig-ad-security-vault
           - ig-ad-latest-update
           - ig-ad-streamer-radar
+          - ig-ad-feedback-support
       scale:
         description: 'Render scale (0.67 = 724x1286 fast HD, 1.0 = 1080x1920)'
         required: false

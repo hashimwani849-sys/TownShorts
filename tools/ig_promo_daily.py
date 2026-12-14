@@ -248,6 +248,41 @@ def build_pillars(rel: dict) -> list[dict]:
                  "fx": ["confetti:zoe", "sparkles:milo"], "sfx": "coin@bio"},
             ],
         },
+        {
+            "slug": "ig-ad-feedback-support",
+            "title": "Faced an Issue, Got a Doubt, or Want a New Update? Tell Us!",
+            "caption": (
+                f"Found a bug, confused about setup, or want a new feature in ClipForge Studio {tag}? 🛠️💬\n\n"
+                f"You don't have to figure it out alone:\n"
+                f"• Tap the 💬 Feedback button right inside the app\n"
+                f"• Tap Check Updates ↗ for the newest APK release\n"
+                f"• Or drop a comment / DM here on Instagram — we fix bugs & ship updates fast!\n\n"
+                f"👇 Free APK link in bio ({CLIPFORGE_DL_URL})\n"
+                f"📩 Comment your issue or DM \"HELP\" / \"SETUP\"!\n\n"
+                f"#ClipForgeStudio #CreatorSupport #AppUpdate #PeakCut #AndroidApp #Community"
+            ),
+            "scenes": [
+                {"loc": "city", "sky": "day_puffy", "line": "Faced a weird *bug*, confused by a step, or wishing the app had ONE more feature?!", "title": "NEED HELP OR UPDATE?", "cam": "wide group push",
+                 "actors": ["milo -1.5,0 f20 facepalm/worried hold:phone", "zoe 1.5,0 f-20 talk/confident hold:phone", "jay 3.3,0 f-30 /curious"],
+                 "fx": [{"type": "label", "on": "milo", "text": "STUCK OR BUG?", "color": "#ff3b5c"}], "sfx": "vineboom@bug"},
+                {"speaker": "milo", "line": "Where do I even ask for help or request a *new* update?!", "cam": "close milo",
+                 "actors": ["milo 0,0 f0 think/worried"], "sfx": "gasp@update"},
+                {"speaker": "zoe", "line": "Just tap the *feedback* icon right inside ClipForge Studio!", "cam": "medium zoe punch",
+                 "actors": ["zoe 0,0 f0 point/confident hold:phone"],
+                 "fx": [{"type": "label", "on": "zoe", "text": "TAP FEEDBACK 💬", "color": "#FF8B33"}, "magic_aura:zoe"], "sfx": "ding@feedback", "overlay": "flash"},
+                {"line": "Send bugs, setup *doubts*, or feature ideas straight to the developer in one click!", "cam": "wide group orbit",
+                 "actors": ["zoe -1.2,0 f15 cheer/proud hold:phone", "jay 1.6,0 f-20 shocked/awe"],
+                 "fx": ["glow_orb:zoe", "sparkles:zoe"], "sfx": "whoosh@doubts"},
+                {"speaker": "jay", "line": "What about new app *updates* when features drop?!", "cam": "close jay",
+                 "actors": ["jay 0,0 f0 talk/curious"], "sfx": "click@updates"},
+                {"speaker": "zoe", "line": "Tap Check *Updates* inside the app OR grab every new build right from our bio!", "cam": "medium zoe push",
+                 "actors": ["zoe 0,0 f0 dance/happy hold:phone", "milo -2.3,0 f25 /happy"],
+                 "fx": [{"type": "label", "on": "zoe", "text": "FAST UPDATES ⚡", "color": "#06b6d4"}, "stars:zoe"], "sfx": "sparkle@Updates", "overlay": "speedlines"},
+                {"line": "Drop your *issue*, doubt, or next update request in the comments or DM *HELP* right now!", "cam": "wide group pull",
+                 "actors": ["milo -1.8,0 f15 cheer/grin", "zoe 0.2,0 f0 jump/whee hold:trophy", "jay 2.3,0 f-20 cheer/happy"],
+                 "fx": ["confetti:zoe", "sparkles:milo"], "sfx": "tada@HELP"},
+            ],
+        },
     ]
 
 
